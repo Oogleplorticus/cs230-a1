@@ -1,6 +1,5 @@
 package cs230.group3;
 
-
 /**
  * Manages the grid of tiles that make up a level and keeps track of where
  * each entity is positioned. Also checks whether tiles are traversable when entities move or grow.
@@ -24,7 +23,7 @@ public class Map {
 
     /**
      * The tiles of the map, shown as grid[y][x] (row, column) to match the row by row layout file.
-     * Empty tiles are null. THe same entity may be referenced by several tiles to show growth.
+     * Empty tiles are null.
      */
     private Entity[][] grid;
 
@@ -46,7 +45,7 @@ public class Map {
      * reads the layout section of the level file and fills out the grid
      *
      * @param filePath path to level file
-     * @param uniqueEntities specific entites that exist in the level
+     * @param uniqueEntities specific entities that exist in the level
      */
     public void loadLayout(String filePath, Entity[] uniqueEntities) {
     }

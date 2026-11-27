@@ -9,7 +9,7 @@ package cs230.group3;
  * @author Roni Manosalvas
  */
 
-public class Map {
+public class LevelMap {
 
     /**
      *  The width of the map in tiles
@@ -37,7 +37,7 @@ public class Map {
      *
      * @param layoutPath The path to the level file containing the layout section
      */
-    public Map(String layoutPath) {
+    public LevelMap(String layoutPath) {
         this.layoutPath = layoutPath;
     }
 

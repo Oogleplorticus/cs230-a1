@@ -14,12 +14,12 @@ public class LevelMap {
     /**
      *  The width of the map in tiles
      */
-    private int width;
+    private final int width;
 
     /**
      * The height of the map in tiles
      */
-    private int height;
+    private final int height;
 
     /**
      * The tiles of the map, shown as grid[y][x] (row, column) to match the row by row layout file.
@@ -28,26 +28,15 @@ public class LevelMap {
     private Entity[][] grid;
 
     /**
-     * The path to the level file this map was created from
-     */
-    private String layoutPath;
-
-    /**
-     * Makes a new Map from a level layout file
+     * Makes a new Map from a width and height
      *
-     * @param layoutPath The path to the level file containing the layout section
+     * @param width The width of the new map
+	 * @param height The height of the new map
      */
-    public LevelMap(String layoutPath) {
-        this.layoutPath = layoutPath;
-    }
-
-    /**
-     * reads the layout section of the level file and fills out the grid
-     *
-     * @param filePath path to level file
-     * @param uniqueEntities specific entities that exist in the level
-     */
-    public void loadLayout(String filePath, Entity[] uniqueEntities) {
+    public LevelMap(int width, int height) {
+        this.width = width;
+		this.height = height;
+		grid = new Entity[this.width][this.height];
     }
 
     /**

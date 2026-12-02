@@ -4,9 +4,9 @@ import java.util.HashMap;
 
 public class Level {
     private String name;
-    private Rule[] rules;
     private HashMap<String, Entity> entities;
     private LevelMap map;
+    private Rule[] rules;
 
     public Level(String name, HashMap<String, Entity>  entities, LevelMap map, Rule[] rules) {
         this.name = name;

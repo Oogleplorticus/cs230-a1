@@ -1,0 +1,13 @@
+Test level
+ENTITIES:
+Human @
+Plant P
+House H
+LAYOUT:
+5 5
+P - - - -
+- - - - -
+- - @ - -
+- - - - -
+- - - - H
+RULES:

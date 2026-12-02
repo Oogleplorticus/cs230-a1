@@ -19,7 +19,7 @@ public class Entity {
         return growthLevel;
     }
 
-    public void setGrowthLevel(){
+    public void setGrowthLevel(int max){
         this.growthLevel = growthLevel;
     }
 

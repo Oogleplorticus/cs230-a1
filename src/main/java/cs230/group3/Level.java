@@ -6,9 +6,9 @@ public class Level {
     private String name;
     private Rule[] rules;
     private HashMap<String, Entity> entities;
-    private Map map;
+    private LevelMap map;
 
-    public Level(String name, HashMap<String, Entity>  entities, Map map, Rule[] rules) {
+    public Level(String name, HashMap<String, Entity>  entities, LevelMap map, Rule[] rules) {
         this.name = name;
         this.entities = entities;
         this.map = map;

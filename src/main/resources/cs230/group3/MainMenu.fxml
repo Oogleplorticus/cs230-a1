@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" spacing="10.0" prefWidth="500.0" prefHeight="450.0"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cs230.group3.MainMenuController">
+
+    <Label text="Grow World" />
+    <Label fx:id="messageLabel" text="Create or pick a player first" />
+
+    <TextField fx:id="nameBox" promptText="Enter player name" maxWidth="200.0" />
+    <Button text="Create Profile" onAction="#createButtonClicked" />
+    <Button text="Delete Selected Profile" onAction="#deleteButtonClicked" />
+
+    <ListView fx:id="playerList" maxWidth="250.0" prefHeight="150.0" />
+
+    <Button text="Play Level 1" onAction="#playLevel1Clicked" />
+    <Button fx:id="level2Btn" text="Play Level 2 (Locked)" onAction="#playLevel2Clicked" disable="true" />
+    <Button text="Load Saved Game" onAction="#loadGameClicked" />
+
+</VBox>

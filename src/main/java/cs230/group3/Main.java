@@ -20,6 +20,14 @@ public class Main extends Application {
         stage.setTitle("Grow World");
         stage.setScene(scene);
         stage.show();
+
+
+        Stage hudStage = new Stage();
+        hudStage.setTitle("Grow World");
+        hudStage.setScene(new Scene(new GameHUD(), 900, 600));
+        hudStage.setX(stage.getX() + 40);
+        hudStage.setY(stage.getY() + 40);
+        hudStage.show();
     }
 
     public static void main(String[] args) {

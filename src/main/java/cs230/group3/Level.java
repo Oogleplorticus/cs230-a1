@@ -15,23 +15,34 @@ public class Level {
         this.rules = rules;
     }
 
-    public void addEntity(String entityName) {
+    public void activateEntity(String entityName)
+    throws IllegalArgumentException {
         if (!this.entities.containsKey(entityName)) {
             throw new IllegalArgumentException(
                 String.format("Entity \"%s\" does not exist", entityName));
         }
 
-        // TODO complete implementation
-        // Need to work on rule to finish this
+        // check which rules have their requirements met
+        boolean[] requirementsMet = new boolean[rules.length];
+        for (int i = 0; i < rules.length; i++) {
+            requirementsMet[i] = rules[i].requirementsMet(entities);
+        }
+
+        // apply rules that have their requirements met
+        for (int i = 0; i < rules.length; i++) {
+            if (requirementsMet[i]) {
+                rules[i].applyResults(entities);
+            }
+        }
     }
 
-    public boolean canAddEntity(String entityName) throws IllegalArgumentException {
+    public boolean canActivateEntity(String entityName)
+    throws IllegalArgumentException {
         if (!this.entities.containsKey(entityName)) {
             throw new IllegalArgumentException(
                 String.format("Entity \"%s\" does not exist", entityName));
         }
 
-        //return this.entities.get(entityName).isActive();
-        return true;
+        return this.entities.get(entityName).isActive();
     }
 }

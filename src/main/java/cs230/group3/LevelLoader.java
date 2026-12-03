@@ -117,15 +117,14 @@ public final class LevelLoader {
                 throw new IllegalLevelFormatException(
                     "Invalid width for layout row");
             }
-            
+
             // parse columns
             for (int x = 0; x < height; x++) {
                 String shortHand = row[x];
 
                 if (!entityShorthands.containsKey(shortHand)
                     && !shortHand.equals(LAYOUT_EMPTY_SPACE)) {
-                    throw new IllegalLevelFormatException(
-                        "Undeclared entity shorthand in layout");
+                    throw new IllegalLevelFormatException("Undeclared entity");
                 }
 
                 if (!shortHand.equals(LAYOUT_EMPTY_SPACE)) {

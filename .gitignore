@@ -1,4 +1,6 @@
-# file contents from https://github.com/github/gitignore/blob/main/Maven.gitignore
+profiles.txt
+
+# following file contents from https://github.com/github/gitignore/blob/main/Maven.gitignore
 
 target/
 pom.xml.tag

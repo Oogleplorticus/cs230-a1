@@ -1,0 +1,14 @@
+Test level
+Food F
+Water W
+Human H
+Tree T
+Shelter S
+LAYOUT:
+5 5
+F - - - -
+- W - - -
+- - H - -
+- - - T -
+- - - - S
+RULES:

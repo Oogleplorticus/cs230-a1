@@ -3,6 +3,7 @@ package cs230.group3;
 import java.util.HashMap;
 
 public class Level {
+    private boolean won = false;
     private String name;
     private HashMap<String, Entity> entities;
     private LevelMap map;
@@ -13,6 +14,10 @@ public class Level {
         this.entities = entities;
         this.map = map;
         this.rules = rules;
+    }
+
+    public boolean isWon() {
+        return won;
     }
 
     public void activateEntity(String entityName)
@@ -29,9 +34,13 @@ public class Level {
         }
 
         // apply rules that have their requirements met
+        // apply rules that have their requirements met
         for (int i = 0; i < rules.length; i++) {
             if (requirementsMet[i]) {
                 rules[i].applyResults(entities);
+                if (rules[i].isWinCondition()) {
+                    this.won = true;
+                }
             }
         }
     }
@@ -44,5 +53,13 @@ public class Level {
         }
 
         return this.entities.get(entityName).isActive();
+    }
+
+    public LevelMap getMap() {
+        return this.map;
+    }
+
+    public HashMap<String, Entity> getEntities() {
+        return this.entities;
     }
 }

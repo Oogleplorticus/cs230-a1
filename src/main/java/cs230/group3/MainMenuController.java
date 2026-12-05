@@ -1,6 +1,7 @@
 package cs230.group3;
 
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -26,8 +27,13 @@ public class MainMenuController {
     @FXML
     private Button level2Btn;
 
-    private ArrayList<PlayerProfile> allProfiles = new ArrayList<>();
+    private static ArrayList<PlayerProfile> allProfiles = new ArrayList<>();
     private PlayerProfile currentPlayer = null;
+
+    @FXML
+    public void initialize() {
+        loadProfiles();
+    }
 
     /**
      * Runs when the user clicks the "Create Profile" button.
@@ -60,6 +66,8 @@ public class MainMenuController {
         nameBox.setText("");
         messageLabel.setText("Selected player: " + enteredName);
         checkLevel2Unlock();
+
+        saveProfiles();
     }
 
     /**
@@ -85,6 +93,8 @@ public class MainMenuController {
         currentPlayer = null;
         level2Btn.setDisable(true);
         messageLabel.setText("Deleted player: " + selectedName);
+
+        saveProfiles();
     }
 
     /**
@@ -97,8 +107,18 @@ public class MainMenuController {
             messageLabel.setText("Pick or create a player first!");
             return;
         }
-        // TODO: Open the game screen and load Map 1
-        messageLabel.setText("Starting Map 1 for " + currentPlayer.getPlayerName());
+        try {
+            LevelLoader loader = new LevelLoader();
+            Level level = loader.loadLevel("src/main/java/cs230/group3/test_level.txt");
+            currentPlayer.recordAttempt("Map 1");
+
+            messageLabel.setText("Starting Map 1 for " + currentPlayer.getPlayerName());
+            GameHUD hud = new GameHUD(level, currentPlayer);
+            Main.mainStage.setScene(new Scene(hud, 900, 600));
+        } catch (Exception e) {
+            e.printStackTrace();
+            messageLabel.setText("Error: " + e.getMessage());
+        }
     }
 
     /**
@@ -149,4 +169,41 @@ public class MainMenuController {
             level2Btn.setText("Play Level 2 (Locked)");
         }
     }
+
+    public static void saveProfiles() {
+        try {
+            java.io.PrintWriter out = new java.io.PrintWriter("profiles.txt");
+            for (PlayerProfile p : allProfiles) {
+                out.println(p.getPlayerName() + "," + p.isLevelUnlocked("Map 2"));
+            }
+            out.close();
+        } catch (Exception e) {
+            System.out.println("Could not save profiles.");
+        }
+    }
+
+    private void loadProfiles() {
+        allProfiles.clear();
+        playerList.getItems().clear();
+        try {
+            java.io.File file = new java.io.File("profiles.txt");
+            if (!file.exists()) return;
+
+            java.util.Scanner in = new java.util.Scanner(file);
+            while (in.hasNextLine()) {
+                String[] data = in.nextLine().split(",");
+                PlayerProfile p = new PlayerProfile(data[0]);
+                p.unlockLevel("Map 1");
+                if (data[1].equals("true")) {
+                    p.unlockLevel("Map 2");
+                }
+                allProfiles.add(p);
+                playerList.getItems().add(p.getPlayerName());
+            }
+            in.close();
+        } catch (Exception e) {
+            messageLabel.setText("Could not load profiles.");
+        }
+    }
+
 }

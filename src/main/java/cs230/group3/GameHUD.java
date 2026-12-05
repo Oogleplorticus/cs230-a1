@@ -1,8 +1,10 @@
 package cs230.group3;
 
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
@@ -19,9 +21,26 @@ import javafx.scene.paint.Color;
  * The game's HUD. It has a top bar, a map area with a row of entity buttons underneath it,
  * a leaderboard on the right and a bottom bar with save and quit buttons.
  *
- * @author Roni Manosalvas
+ * @author Roni Manosalvas, Othman AL Delemy
  */
 public class GameHUD extends BorderPane {
+
+    private  Level level;
+    private PlayerProfile player;
+
+    /**
+     * Creates the HUD content.
+     */
+    public GameHUD(Level level, PlayerProfile player) {
+        this.level = level;
+        this.player = player;
+        setTop(buildTopBar());
+        setCenter(buildCenter());
+        setRight(buildSidePanel());
+        setBottom(buildBottomBar());
+    }
+
+    private Label statusText = new Label("Click an entity to start");
 
     /**
      * The names of the entities shown on the entity buttons.
@@ -37,16 +56,6 @@ public class GameHUD extends BorderPane {
      * The width and height of one placeholder map tile in pixels.
      */
     private static final int TILE_SIZE = 36;
-
-    /**
-     * Creates the HUD content.
-     */
-    public GameHUD() {
-        setTop(buildTopBar());
-        setCenter(buildCenter());
-        setRight(buildSidePanel());
-        setBottom(buildBottomBar());
-    }
 
     /**
      * Builds the bar along the top with the level name, player and attempts.
@@ -80,25 +89,37 @@ public class GameHUD extends BorderPane {
     }
 
     /**
-     * Builds the map area. (placeholder)
+     * Builds the map area.
      *
      * @return The map area.
      */
+    private Canvas canvas;
+
     private Node buildMapArea() {
-        int size = GRID_SIZE * TILE_SIZE;
-        Canvas canvas = new Canvas(size, size);
+        int width = level.getMap().getWidth() * TILE_SIZE;
+        int height = level.getMap().getHeight() * TILE_SIZE;
+        canvas = new Canvas(width, height);
+        drawMap(level.getMap());
+        return new StackPane(canvas);
+    }
+
+    public void drawMap(LevelMap map) {
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        for (int y = 0; y < GRID_SIZE; y++) {
-            for (int x = 0; x < GRID_SIZE; x++) {
+        for (int y = 0; y < map.getHeight(); y++) {
+            for (int x = 0; x < map.getWidth(); x++) {
+                // Draw grass tile
                 gc.setFill((x + y) % 2 == 0 ? Color.web("#8fd18f") : Color.web("#7cc47c"));
                 gc.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+
+                // If an active entity is on this tile, draw a simple colored square on top
+                Entity e = map.getEntityAt(x, y);
+                if (e != null && e.isActive()) {
+                    gc.setFill(Color.BLUE);
+                    gc.fillRect(x * TILE_SIZE + 5, y * TILE_SIZE + 5, TILE_SIZE - 10, TILE_SIZE - 10);
+                }
             }
         }
-        gc.setStroke(Color.web("#5a9e5a"));
-        gc.strokeRect(0, 0, size, size);
-
-        return new StackPane(canvas);
     }
 
     /**
@@ -115,6 +136,24 @@ public class GameHUD extends BorderPane {
             button.setPrefWidth(110);
             button.setMinHeight(45);
 
+            button.setOnAction(e -> {
+                button.setDisable(true);
+                level.activateEntity(name);
+                drawMap(level.getMap());
+
+                String text = "";
+                for (Entity entity : level.getEntities().values()) {
+                    text += entity.getType() + ": Lv." + entity.getGrowthLevel() + "  ";
+                }
+                statusText.setText(text);
+
+                if (level.isWon()) {
+                    player.unlockLevel("Map 2");
+                    MainMenuController.saveProfiles();
+                    statusText.setText("You Win! Map 2 Unlocked!");
+                }
+            });
+
             row.getChildren().add(button);
         }
         return row;
@@ -126,7 +165,7 @@ public class GameHUD extends BorderPane {
      * @return The side panel.
      */
     private Node buildSidePanel() {
-        VBox panel = new VBox(new Leaderboard());
+        VBox panel = new VBox(15, new Leaderboard(), statusText);
         panel.setPadding(new Insets(15));
         panel.setPrefWidth(260);
         panel.setStyle("-fx-background-color: #f4f4f4;");
@@ -139,11 +178,22 @@ public class GameHUD extends BorderPane {
      * @return The bottom bar.
      */
     private Node buildBottomBar() {
-
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox bar = new HBox(10, spacer, new Button("Save Game"), new Button("Quit Game"));
+        Button saveButton = new Button("Save Game");
+        Button quitButton = new Button("Quit Game");
+
+        quitButton.setOnAction(e -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(Main.class.getResource("MainMenu.fxml"));
+                Main.mainStage.setScene(new Scene(loader.load(), 600, 500));
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
+
+        HBox bar = new HBox(10, spacer, saveButton, quitButton);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 15, 10, 15));
         bar.setStyle("-fx-background-color: #e8e8e8;");

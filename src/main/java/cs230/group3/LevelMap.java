@@ -83,4 +83,7 @@ public class LevelMap {
         return height;
     }
 
+    public Entity getEntityAt(int x, int y) {
+        return grid[y][x];
+    }
 }

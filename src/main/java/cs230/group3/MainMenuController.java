@@ -109,7 +109,7 @@ public class MainMenuController {
         }
         try {
             LevelLoader loader = new LevelLoader();
-            Level level = loader.loadLevel("src/main/java/cs230/group3/test_level.txt");
+            Level level = loader.loadLevel("test_level.txt");
             currentPlayer.recordAttempt("Map 1");
 
             messageLabel.setText("Starting Map 1 for " + currentPlayer.getPlayerName());

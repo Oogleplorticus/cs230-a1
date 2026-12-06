@@ -15,4 +15,4 @@ RULES:
 Water   : Food = 1                              : Food = 2
 Human   : Water = 1 Food = 2                    : Water = 2 Food = 3 Human = 2
 Tree    : Water = 2 Food = 3 Human = 2          : MOVE Human Tree Tree = 2 MOVE Human Food Food = 4 MOVE Human Water Water = 3
-Shelter : Water = 3 Food = 4 Human = 2 Tree = 2 : MOVE Human Shelter Shelter = 2 MOVE Human Food Food = 3 Human = 3 MOVE Human Tree Tree = 3
+Shelter : Water = 3 Food = 4 Human = 2 Tree = 2 : MOVE Human Shelter Shelter = 2 MOVE Human Food Food = 3 Human = 3 MOVE Human Tree Tree = 3 MOVE Human Shelter Shelter = 3

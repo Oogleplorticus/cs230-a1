@@ -21,19 +21,29 @@ public class Level {
     }
 
     public void activateEntity(String entityName)
-    throws IllegalArgumentException {
+    throws IllegalArgumentException, IllegalStateException {
         if (!this.entities.containsKey(entityName)) {
             throw new IllegalArgumentException(
                 String.format("Entity \"%s\" does not exist", entityName));
         }
+		if (this.entities.get(entityName).isActive()) {
+			throw new IllegalStateException(
+				"Activated entity is already active");
+		}
+
+		// set the entity to be active
+		this.entities.get(entityName).setGrowthLevel(1);
 
         // check which rules have their requirements met
         boolean[] requirementsMet = new boolean[rules.length];
         for (int i = 0; i < rules.length; i++) {
-            requirementsMet[i] = rules[i].requirementsMet(entities);
+			if (rules[i].getTriggerEntityType().equals(entityName)) {
+				requirementsMet[i] = rules[i].requirementsMet(entities);
+			} else {
+				requirementsMet[i] = false;
+			}
         }
 
-        // apply rules that have their requirements met
         // apply rules that have their requirements met
         for (int i = 0; i < rules.length; i++) {
             if (requirementsMet[i]) {

@@ -43,16 +43,6 @@ public class GameHUD extends BorderPane {
     private Label statusText = new Label("Click an entity to start");
 
     /**
-     * The names of the entities shown on the entity buttons.
-     */
-    private static final String[] ENTITY_NAMES = {"Food", "Water", "Human", "Tree", "Shelter"};
-
-    /**
-     * The number of tiles along each side of the placeholder map.
-     */
-    private static final int GRID_SIZE = 10;
-
-    /**
      * The width and height of one placeholder map tile in pixels.
      */
     private static final int TILE_SIZE = 36;
@@ -82,7 +72,7 @@ public class GameHUD extends BorderPane {
      * @return The centre area.
      */
     private Node buildCenter() {
-        VBox center = new VBox(15, buildMapArea(), buildEntityButtons());
+        VBox center = new VBox(15, buildMapArea(), buildEntityButtons(), statusText);
         center.setAlignment(Pos.CENTER);
         center.setPadding(new Insets(15));
         return center;
@@ -131,27 +121,17 @@ public class GameHUD extends BorderPane {
         HBox row = new HBox(10);
         row.setAlignment(Pos.CENTER);
 
-        for (String name : ENTITY_NAMES) {
-            Button button = new Button(name);
+        for (Entity entity : level.getEntities().values()) {
+			String entityName = entity.getType();
+            Button button = new Button(entityName);
             button.setPrefWidth(110);
             button.setMinHeight(45);
 
             button.setOnAction(e -> {
                 button.setDisable(true);
-                level.activateEntity(name);
+                level.activateEntity(entityName);
                 drawMap(level.getMap());
-
-                String text = "";
-                for (Entity entity : level.getEntities().values()) {
-                    text += entity.getType() + ": Lv." + entity.getGrowthLevel() + "  ";
-                }
-                statusText.setText(text);
-
-                if (level.isWon()) {
-                    player.unlockLevel("Map 2");
-                    MainMenuController.saveProfiles();
-                    statusText.setText("You Win! Map 2 Unlocked!");
-                }
+				updateStatusText();
             });
 
             row.getChildren().add(button);
@@ -159,13 +139,27 @@ public class GameHUD extends BorderPane {
         return row;
     }
 
+	private void updateStatusText() {
+		String text = "";
+		for (Entity entity : level.getEntities().values()) {
+			text += entity.getType() + ": Lv." + entity.getGrowthLevel() + "  ";
+		}
+		statusText.setText(text);
+
+		if (level.isWon()) {
+			player.unlockLevel("Map 2");
+			MainMenuController.saveProfiles();
+			statusText.setText("You Win! Map 2 Unlocked!");
+		}
+	}
+
     /**
      * Builds the panel on the right holding the leaderboard.
      *
      * @return The side panel.
      */
     private Node buildSidePanel() {
-        VBox panel = new VBox(15, new Leaderboard(), statusText);
+        VBox panel = new VBox(15, new Leaderboard());
         panel.setPadding(new Insets(15));
         panel.setPrefWidth(260);
         panel.setStyle("-fx-background-color: #f4f4f4;");

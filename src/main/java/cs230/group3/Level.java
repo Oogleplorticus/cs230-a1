@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.util.Duration;
 
 public class Level {
@@ -29,6 +28,10 @@ public class Level {
         return won;
     }
 
+    public String getName() {
+        return name;
+    }
+
     public LevelMap getMap() {
         return this.map;
     }
@@ -37,7 +40,7 @@ public class Level {
         return this.entities;
     }
 
-    public Timeline activateEntity(GameHUD hud, String entityName)
+    public ArrayList<KeyFrame> activateEntity(GameHUD hud, String entityName)
     throws IllegalArgumentException, IllegalStateException {
         if (!this.entities.containsKey(entityName)) {
             throw new IllegalArgumentException(
@@ -76,7 +79,7 @@ public class Level {
             }
         }
 
-        return new Timeline(keyframes.toArray(new KeyFrame[keyframes.size()]));
+        return keyframes;
     }
 
     private ArrayList<KeyFrame> resultToKeyframes(GameHUD hud, RuleResult result,

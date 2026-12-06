@@ -1,5 +1,8 @@
 package cs230.group3;
 
+import java.util.ArrayList;
+
+import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
@@ -17,6 +20,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.util.Duration;
 
 /**
  * The game's HUD. It has a top bar, a map area with a row of entity buttons underneath it,
@@ -106,7 +110,7 @@ public class GameHUD extends BorderPane {
                 // If an active entity is on this tile, draw a simple colored square on top
                 Entity e = map.getEntityAt(x, y);
                 if (e != null && e.isActive()) {
-					gc.drawImage(e.getCurrentSprite(), x * TILE_SIZE + 5, y * TILE_SIZE + 5, TILE_SIZE - 10, TILE_SIZE - 10);
+                    gc.drawImage(e.getCurrentSprite(), x * TILE_SIZE + 5, y * TILE_SIZE + 5, TILE_SIZE - 10, TILE_SIZE - 10);
                 }
             }
         }
@@ -121,37 +125,71 @@ public class GameHUD extends BorderPane {
         HBox row = new HBox(10);
         row.setAlignment(Pos.CENTER);
 
+        ArrayList<Button> buttons = new ArrayList<>();
+
         for (Entity entity : level.getEntities().values()) {
-			String entityName = entity.getType();
+            String entityName = entity.getType();
             Button button = new Button(entityName);
             button.setPrefWidth(110);
             button.setMinHeight(45);
 
-            button.setOnAction(e -> {
-                button.setDisable(true);
-                Timeline resultTimeline = level.activateEntity(this, entityName);
-				drawMap(level.getMap());
-                resultTimeline.playFromStart();
-            });
-
+            buttons.add(button);
+        }
+        for (Button button : buttons) {
+            configureButton(buttons, button);
+        }
+        for (Button button : buttons) {
             row.getChildren().add(button);
         }
+
         return row;
     }
 
-	public void updateStatusText() {
-		String text = "";
-		for (Entity entity : level.getEntities().values()) {
-			text += entity.getType() + ": Lv." + entity.getGrowthLevel() + "  ";
-		}
-		statusText.setText(text);
+    private void configureButton(ArrayList<Button> buttons, Button button) {
+        String entityName = button.getText();
 
-		if (level.isWon()) {
-			player.unlockLevel("Map 2");
-			MainMenuController.saveProfiles();
-			statusText.setText("You Win! Map 2 Unlocked!");
-		}
-	}
+        button.setOnAction(e -> {
+            button.setDisable(true);
+            ArrayList<Button> activeButtons = new ArrayList<>();
+            for (Button button2 : buttons) {
+                if (!button2.isDisable()) {
+                    activeButtons.add(button2);
+                    button2.setDisable(true);
+                }
+            }
+
+            ArrayList<KeyFrame> keyFrames =
+                level.activateEntity(this, entityName);
+            Duration totalDuration = keyFrames.size() > 0 ?
+                keyFrames.get(keyFrames.size() - 1).getTime() : Duration.ONE;
+
+            keyFrames.add(new KeyFrame(totalDuration, e2 -> {
+                for (Button button2 : activeButtons) {
+                    button2.setDisable(false);
+                }
+            }));
+
+            Timeline resultTimeline = new Timeline(
+                keyFrames.toArray(new KeyFrame[keyFrames.size()]));
+
+            drawMap(level.getMap());
+            resultTimeline.playFromStart();
+        });
+    }
+
+    public void updateStatusText() {
+        String text = "";
+        for (Entity entity : level.getEntities().values()) {
+            text += entity.getType() + ": Lv." + entity.getGrowthLevel() + "  ";
+        }
+        statusText.setText(text);
+
+        if (level.isWon()) {
+            player.unlockLevel("Map 2");
+            MainMenuController.saveProfiles();
+            statusText.setText("You Win! Map 2 Unlocked!");
+        }
+    }
 
     /**
      * Builds the panel on the right holding the leaderboard.

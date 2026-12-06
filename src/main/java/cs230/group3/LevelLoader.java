@@ -166,16 +166,26 @@ public final class LevelLoader {
 
     private Rule parseRule(Scanner levelScanner, String ruleString)
     throws IllegalLevelFormatException {
+        // check if win condition
+        boolean winCondition = false;
+        if (ruleString.charAt(0) == '$') {
+            winCondition = true;
+            ruleString = ruleString.substring(1);
+        }
+
+        // break into sections
         String[] ruleSections = ruleString.split(":");
         if (ruleSections.length != 3) {
             throw new IllegalLevelFormatException(
                 "Rules must be broken into 3 \":\" seperated sections");
         }
 
+        // clean up sections
         String triggerEntity = ruleSections[0].trim();
         String[] strRequirements = ruleSections[1].trim().split("\\s+");
         String[] strResults = ruleSections[2].trim().split("\\s+");
 
+        // validate requirements/results section
         if (strRequirements.length % 3 != 0) {
             throw new IllegalLevelFormatException(
                 "Malformed rule requirements section");
@@ -185,6 +195,7 @@ public final class LevelLoader {
                 "Malformed rule results section");
         }
 
+        // parse requirements
         RuleRequirement[] requirements =
             new RuleRequirement[strRequirements.length / 3];
         
@@ -195,6 +206,7 @@ public final class LevelLoader {
                 stringToRequirementType(strRequirements[i * 3 + 1]));
         }
 
+        // parse results
         RuleResult[] results = new RuleResult[strResults.length / 3];
         for (int i = 0; i < results.length; i++) {
             if (strResults[i * 3].equals(RULE_MOVE_STRING)) {
@@ -208,7 +220,7 @@ public final class LevelLoader {
             }
         }
         
-        return new Rule(triggerEntity, requirements, results, false);
+        return new Rule(triggerEntity, requirements, results, winCondition);
     }
 
     private static RuleRequirement.RRType stringToRequirementType(String s)

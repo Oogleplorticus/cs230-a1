@@ -7,7 +7,8 @@ import javafx.animation.KeyFrame;
 import javafx.util.Duration;
 
 public class Level {
-    private static final int KEYFRAME_MILLIS = 500;
+    private static final Duration UPGRADE_KEYFRAME_TIME = Duration.millis(500);
+    private static final Duration PATH_KEYFRAME_TIME = Duration.millis(100);
 
     private boolean won = false;
     private String name;
@@ -71,24 +72,47 @@ public class Level {
             if (appliedRule.isWinCondition()) {
                 this.won = true;
             }
-            
+
+            HashMap<String, Position> originalPositions = new HashMap<>();
+            for (String entityType : entities.keySet()) {
+                originalPositions.put(
+                    entityType, map.findEntity(entities.get(entityType)));
+            }
+            HashMap<String, Boolean> movedEntities = new HashMap<>();
+            for (String entityType : entities.keySet()) {
+                movedEntities.put(entityType, false);
+            }
+
             // convert to keyframes and add to list
             for (RuleResult result : appliedRule.getResults()) {
-                keyframes.addAll(
-                    resultToKeyframes(hud, result, keyframes.size() + 1));
+                Duration lastKeyframeTime = keyframes.size() > 0 ?
+                    keyframes.get(keyframes.size() - 1).getTime()
+                    : Duration.ZERO;
+                
+                keyframes.addAll(resultToKeyframes(
+                    hud, result, lastKeyframeTime, movedEntities));
+            }
+
+            for (String entityType : entities.keySet()) {
+                if (movedEntities.get(entityType)) {
+                    map.moveEntity(entities.get(entityType),
+                        originalPositions.get(entityType));
+                }
             }
         }
 
         return keyframes;
     }
 
-    private ArrayList<KeyFrame> resultToKeyframes(GameHUD hud, RuleResult result,
-        int keyframeNum) {
+    private ArrayList<KeyFrame> resultToKeyframes(GameHUD hud,
+        RuleResult result,
+        Duration lastKeyframeTime,
+        HashMap<String, Boolean> movedEntities) {
 
         if (result.getType() != RuleResult.RRType.MOVE_ENTITY) {
             ArrayList<KeyFrame> keyframes = new ArrayList<>();
             keyframes.add(new KeyFrame(
-                Duration.millis(KEYFRAME_MILLIS * keyframeNum), e -> {
+                lastKeyframeTime.add(UPGRADE_KEYFRAME_TIME), e -> {
                 result.apply(entities);
                 hud.drawMap(map);
                 hud.updateStatusText();
@@ -96,7 +120,40 @@ public class Level {
             return keyframes;
 
         } else {
-            return new ArrayList<>();
+            if (!entities.containsKey(result.getEntityType())) {
+                throw new IllegalArgumentException(
+                    "Entities does not contain result entity");
+            }
+            if (!entities.containsKey(result.getMoveTo())) {
+                throw new IllegalArgumentException(
+                    "Entities does not contain move to entity");
+            }
+
+            movedEntities.put(result.getEntityType(), true);
+
+            Position startPosition = map.findEntity(
+                entities.get(result.getEntityType()));
+            
+            Position[] path = map.pathToEntity(
+                startPosition, entities.get(result.getMoveTo()));
+
+            ArrayList<KeyFrame> keyframes = new ArrayList<>();
+            for (Position pos : path) {
+                lastKeyframeTime = lastKeyframeTime.add(PATH_KEYFRAME_TIME);
+                keyframes.add(new KeyFrame(
+                    lastKeyframeTime, e -> {
+                    map.moveEntity(entities.get(result.getEntityType()), pos);
+                    hud.drawMap(map);
+                    hud.updateStatusText();
+                }));
+            }
+
+            if (path.length > 0) {
+                map.moveEntity(entities.get(
+                    result.getEntityType()), path[path.length - 1]);
+            }
+
+            return keyframes;
         }
     }
 }

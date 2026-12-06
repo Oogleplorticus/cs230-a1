@@ -148,7 +148,8 @@ public final class LevelLoader {
                 }
 
                 if (!shortHand.equals(LAYOUT_EMPTY_SPACE)) {
-                    map.positionEntity(entityShorthands.get(shortHand), x, y);
+                    map.positionEntity(
+                        entityShorthands.get(shortHand), new Position(x, y));
                 }
             }
         }

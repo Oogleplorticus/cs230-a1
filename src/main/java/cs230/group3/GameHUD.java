@@ -108,7 +108,7 @@ public class GameHUD extends BorderPane {
                 gc.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
 
                 // If an active entity is on this tile, draw a simple colored square on top
-                Entity e = map.getEntityAt(x, y);
+                Entity e = map.getEntityAt(new Position(x, y));
                 if (e != null && e.isActive()) {
                     gc.drawImage(e.getCurrentSprite(), x * TILE_SIZE + 5, y * TILE_SIZE + 5, TILE_SIZE - 10, TILE_SIZE - 10);
                 }

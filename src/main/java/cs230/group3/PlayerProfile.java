@@ -4,53 +4,101 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * Class used to represent instances of player profiles
+ * Will store their name, what levels they have access to and their attempt count on those levels
+ * Will also be used to record increases to a users attempt count
+ * Makes use of a List of strings to store unlocked levels
+ * Makes use of a hash map to store the attempt count for each level
+ *
+ * @author joshcook
+ */
 public class PlayerProfile {
-    private String Name;
-    private List<String> unlockedLevels;
-    private HashMap<String, Integer> attemptCount;
+    private final String Name;
+    private final List<String> unlockedLevels;
+    private final HashMap<String, Integer> attemptCount;
 
     public PlayerProfile(String name) {
         this.Name = name;
-        unlockedLevels = new ArrayList<String>();
-        attemptCount = new HashMap<String, Integer>();
+        unlockedLevels = new ArrayList<>();
+        attemptCount = new HashMap<>();
 
     }
 
+    /**
+     * Checks the list, unlockedLevels, to determine whether a user has access to a certain level
+     *
+     * @param levelName
+     * Input used to find whether a level exists
+     * @return
+     * Returns whether that instance exists within the hash map or not
+     */
     public boolean isLevelUnlocked(String levelName){
         return unlockedLevels.contains(levelName);
-    };
+    }
 
+    /**
+     * Method to unlock a new level
+     *
+     * @param levelName
+     * Used to add new levels to the List
+     */
     public void unlockLevel(String levelName){
+
+        //Checks whether a level is already in the level list, if it isn't then it gets added
         if (!unlockedLevels.contains(levelName)){
             unlockedLevels.add(levelName);
         }
     }
 
+    /**
+     * Returns a players name
+     *
+     * @return
+     * Returns a players name
+     */
     public String getPlayerName() {
         return Name;
     }
 
-    //If a level has a reference in the hash map then
-    //we return the current number of attempts a player has on a level
+    /**
+     * Returns a players number of attempts on a certain level
+     *
+     * @param levelName
+     * Used to locate a level's record in the hash map
+     * @return
+     * Returns the attempt count
+     */
     public int getAttempts(String levelName){
+
+        //Checks whether a level has a reference in the hashmap
         if (attemptCount.containsKey(levelName)){
+
+            //If it does then we return the attempt count
             return attemptCount.get(levelName);
         }
         return 0;
     }
 
-    //If we already have an attempt record for a level
-    //then we get its current attempt count and increment it by one
-    //If we don't have an existing count then we set the account to 1
+    /**
+     * Method used to increment a users attempt count, by one
+     *
+     * @param levelName
+     * Used to locate a level's record in the hash map
+     */
     public void recordAttempt(String levelName){
+
+        //If we already have an attempt record for a level
         if(attemptCount.containsKey(levelName)){
+            //then we get its current attempt count and increment it by one
             int attempts = attemptCount.get(levelName);
             attemptCount.put(levelName, attempts + 1);
+
         } else {
+
+            //If we don't have an existing count then we set the attempt count to 1
             attemptCount.put(levelName, 1);
         }
     }
 
-    //public abstract void loadProfile();
-    //public abstract void storeProfile();
 }

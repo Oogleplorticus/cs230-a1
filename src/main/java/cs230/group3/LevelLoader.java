@@ -3,8 +3,11 @@ package cs230.group3;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Scanner;
+
+import javafx.scene.image.Image;
 
 public final class LevelLoader {
     private static final String ENTITIES_SECTION_LABEL = "ENTITIES:";
@@ -52,19 +55,19 @@ public final class LevelLoader {
     }
 
     private void parseEntities(Scanner levelScanner)
-    throws IllegalLevelFormatException {
+    throws IllegalLevelFormatException, FileNotFoundException {
         entities = new HashMap<>();
         entityShorthands = new HashMap<>();
 
         String currentLine = "";
         while (levelScanner.hasNextLine()
             && !isSectionLabel(currentLine = levelScanner.nextLine().trim())) {
-            
+
             // split and validate line
             String[] splitLine = currentLine.split("\\s+");
-            if (splitLine.length < 2) {
+            if (splitLine.length < 4) {
                 throw new IllegalLevelFormatException(
-                    "Entity declaration contains less than two elements");
+                    "Entity declaration contains less than 4 elements");
             }
             if (entities.containsKey(splitLine[0])) {
                 throw new IllegalLevelFormatException(
@@ -79,8 +82,11 @@ public final class LevelLoader {
                     "Attempted shorthand declaration of empty space value");
             }
 
+            String[] spritePaths = Arrays.copyOfRange(splitLine, 2, splitLine.length);
+
             // create new entity
-            Entity entity = new Entity(splitLine[0]);
+            Entity entity = new Entity(splitLine[0],
+                loadSpriteList(spritePaths));
             entities.put(splitLine[0], entity);
             entityShorthands.put(splitLine[1], entity);
         }
@@ -89,6 +95,17 @@ public final class LevelLoader {
             throw new IllegalLevelFormatException(
                 "Expected layout section following entities section");
         }
+    }
+
+    private static Image[] loadSpriteList(String[] spriteList)
+    throws FileNotFoundException {
+        Image[] sprites = new Image[spriteList.length];
+
+        for (int i = 0; i < spriteList.length; i++) {
+            sprites[i] = new Image(spriteList[i]);
+        }
+
+        return sprites;
     }
 
     private void parseLayout(Scanner levelScanner)

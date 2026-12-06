@@ -19,7 +19,7 @@ public final class Visit {
 
 	@Override
     public boolean equals(Object obj) {
-        if (obj.getClass() != Visit.class) {
+        if (obj != null && obj.getClass() != Visit.class) {
             return false;
         }
 

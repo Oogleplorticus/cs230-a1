@@ -3,16 +3,30 @@ package cs230.group3;
 import java.util.HashMap;
 
 public final class RuleResult extends RuleMember {
-    public enum RuleResultType {
+    public enum RRType {
         ADD_LEVEL,
-        SET_LEVEL;
+        SUB_LEVEL,
+        SET_LEVEL,
+        MOVE_ENTITY;
     }
 
-    private RuleResultType type;
+    private RRType type;
+    private String moveTo;
 
-    public RuleResult(String entityType, int ruleLevel, RuleResultType type) {
+    public RuleResult(String entityType, int ruleLevel, RRType type) {
         super(entityType, ruleLevel);
+
+        if (type == RRType.MOVE_ENTITY) {
+            throw new IllegalArgumentException(
+                "MOVE_ENTITY passed to incorrect constuctor");
+        }
+
         this.type = type;
+    }
+
+    public RuleResult(String entityType, String moveTo) {
+        super(entityType, 0);
+        this.type = RRType.MOVE_ENTITY;
     }
 
     public void apply(HashMap<String, Entity> entities)
@@ -22,16 +36,25 @@ public final class RuleResult extends RuleMember {
                 "Entities does not contain result entity");
         }
 
-		Entity entity = entities.get(entityType);
+        Entity entity = entities.get(entityType);
 
         switch (type) {
             case ADD_LEVEL:
                 entity.setGrowthLevel(entity.getGrowthLevel() + ruleLevel);
-				break;
+                break;
+
+            case SUB_LEVEL:
+                entity.setGrowthLevel(entity.getGrowthLevel() - ruleLevel);
+                break;
 
             case SET_LEVEL:
                 entity.setGrowthLevel(ruleLevel);
-				break;
+                break;
+
+            case MOVE_ENTITY:
+                // TODO
+                System.err.println("MOVE ENTITY NOT IMPLEMENTED YET");
+                break;
         }
     }
 }

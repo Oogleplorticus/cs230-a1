@@ -2,6 +2,7 @@ package cs230.group3;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -11,6 +12,8 @@ public final class LevelLoader {
     private static final String RULES_SECTION_LABEL = "RULES:";
 
     private static final String LAYOUT_EMPTY_SPACE = "-";
+
+    private static final String RULE_MOVE_STRING = "MOVE";
 
     private HashMap<String, Entity> entities;
     private HashMap<String, Entity> entityShorthands;
@@ -136,8 +139,111 @@ public final class LevelLoader {
 
     private void parseRules(Scanner levelScanner)
     throws IllegalLevelFormatException {
-        // TODO implementation
-        rules = new Rule[0];
+        if (!levelScanner.hasNextLine()
+            || !levelScanner.nextLine().equals(RULES_SECTION_LABEL)) {
+
+            throw new IllegalLevelFormatException(
+                "Expected rules section following layout section");
+        }
+
+        ArrayList<Rule> rulesList = new ArrayList<>();
+        String currentLine = "";
+        while (levelScanner.hasNextLine()
+            && !isSectionLabel(currentLine = levelScanner.nextLine().trim())) {
+            
+            try {
+                rulesList.add(parseRule(levelScanner, currentLine));
+            } catch (NumberFormatException e) {
+                throw new IllegalLevelFormatException(e.getMessage());
+
+            } catch (Exception e) {
+                throw e;
+            }
+        }
+
+        rules = rulesList.toArray(rules);
+    }
+
+    private Rule parseRule(Scanner levelScanner, String ruleString)
+    throws IllegalLevelFormatException {
+        String[] ruleSections = ruleString.split(":");
+        if (ruleSections.length != 3) {
+            throw new IllegalLevelFormatException(
+                "Rules must be broken into 3 \":\" seperated sections");
+        }
+
+        String triggerEntity = ruleSections[0];
+        String[] strRequirements = ruleSections[1].trim().split("\\s+");
+        String[] strResults = ruleSections[2].trim().split("\\s+");
+
+        if (strRequirements.length % 3 != 0) {
+            throw new IllegalLevelFormatException(
+                "Malformed rule requirements section");
+        }
+        if (strResults.length % 3 != 0) {
+            throw new IllegalLevelFormatException(
+                "Malformed rule results section");
+        }
+
+        RuleRequirement[] requirements =
+            new RuleRequirement[strRequirements.length / 3];
+        
+        for (int i = 0; i < requirements.length; i++) {
+            requirements[i] = new RuleRequirement(
+                strRequirements[i * 3],
+                Integer.parseInt(strRequirements[i * 3 + 2]),
+                stringToRequirementType(strRequirements[i * 3 + 1]));
+        }
+
+        RuleResult[] results = new RuleResult[strResults.length / 3];
+        for (int i = 0; i < results.length; i++) {
+            if (strResults[i * 3].equals(RULE_MOVE_STRING)) {
+                results[i] = new RuleResult(strResults[i * 3 + 1], strResults[i * 3 + 2]);
+
+            } else {
+                results[i] = new RuleResult(strResults[i * 3],
+                    Integer.parseInt(strResults[i * 3 + 2]),
+                    stringToResultType(strResults[i * 3 + 1]));
+            }
+        }
+        
+        return new Rule(triggerEntity, requirements, results, false);
+    }
+
+    private static RuleRequirement.RRType stringToRequirementType(String s)
+    throws IllegalLevelFormatException {
+        switch (s) {
+            case "=":
+                return RuleRequirement.RRType.ENTITY_EQUAL_TO_LEVEL;
+
+            case "<":
+                return RuleRequirement.RRType.ENTITY_LESS_THAN_LEVEL;
+
+            case ">":
+                return RuleRequirement.RRType.ENTITY_GREATER_THAN_LEVEL;
+        
+            default:
+                throw new IllegalLevelFormatException(
+                    "Invalid rule requirement type");
+        }
+    }
+
+    private static RuleResult.RRType stringToResultType(String s)
+    throws IllegalLevelFormatException {
+        switch (s) {
+            case "=":
+                return RuleResult.RRType.SET_LEVEL;
+
+            case "+":
+                return RuleResult.RRType.ADD_LEVEL;
+
+            case "-":
+                return RuleResult.RRType.SUB_LEVEL;
+        
+            default:
+                throw new IllegalLevelFormatException(
+                    "Invalid rule result type");
+        }
     }
 
     private static boolean isSectionLabel(String s) {

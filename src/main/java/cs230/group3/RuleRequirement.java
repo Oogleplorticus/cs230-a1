@@ -3,16 +3,15 @@ package cs230.group3;
 import java.util.HashMap;
 
 public final class RuleRequirement extends RuleMember {
-    public enum RuleRequirementType {
+    public enum RRType {
         ENTITY_GREATER_THAN_LEVEL,
         ENTITY_LESS_THAN_LEVEL,
         ENTITY_EQUAL_TO_LEVEL;
     }
 
-    private RuleRequirementType type;
+    private RRType type;
 
-    public RuleRequirement(String entityType, int ruleLevel,
-        RuleRequirementType type) {
+    public RuleRequirement(String entityType, int ruleLevel, RRType type) {
 
         super(entityType, ruleLevel);
         this.type = type;

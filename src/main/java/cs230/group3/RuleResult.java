@@ -26,6 +26,7 @@ public final class RuleResult extends RuleMember {
 
     public RuleResult(String entityType, String moveTo) {
         super(entityType, 0);
+        this.moveTo = moveTo;
         this.type = RRType.MOVE_ENTITY;
     }
 

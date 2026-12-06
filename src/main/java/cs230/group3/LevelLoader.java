@@ -161,7 +161,7 @@ public final class LevelLoader {
             }
         }
 
-        rules = rulesList.toArray(rules);
+        rules = rulesList.toArray(new Rule[rulesList.size()]);
     }
 
     private Rule parseRule(Scanner levelScanner, String ruleString)
@@ -172,7 +172,7 @@ public final class LevelLoader {
                 "Rules must be broken into 3 \":\" seperated sections");
         }
 
-        String triggerEntity = ruleSections[0];
+        String triggerEntity = ruleSections[0].trim();
         String[] strRequirements = ruleSections[1].trim().split("\\s+");
         String[] strResults = ruleSections[2].trim().split("\\s+");
 
@@ -198,7 +198,8 @@ public final class LevelLoader {
         RuleResult[] results = new RuleResult[strResults.length / 3];
         for (int i = 0; i < results.length; i++) {
             if (strResults[i * 3].equals(RULE_MOVE_STRING)) {
-                results[i] = new RuleResult(strResults[i * 3 + 1], strResults[i * 3 + 2]);
+                results[i] = new RuleResult(strResults[i * 3 + 1],
+                    strResults[i * 3 + 2]);
 
             } else {
                 results[i] = new RuleResult(strResults[i * 3],

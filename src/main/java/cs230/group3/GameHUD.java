@@ -1,5 +1,6 @@
 package cs230.group3;
 
+import javafx.animation.Timeline;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -128,9 +129,9 @@ public class GameHUD extends BorderPane {
 
             button.setOnAction(e -> {
                 button.setDisable(true);
-                level.activateEntity(entityName);
-                drawMap(level.getMap());
-				updateStatusText();
+                Timeline resultTimeline = level.activateEntity(this, entityName);
+				drawMap(level.getMap());
+                resultTimeline.playFromStart();
             });
 
             row.getChildren().add(button);
@@ -138,7 +139,7 @@ public class GameHUD extends BorderPane {
         return row;
     }
 
-	private void updateStatusText() {
+	public void updateStatusText() {
 		String text = "";
 		for (Entity entity : level.getEntities().values()) {
 			text += entity.getType() + ": Lv." + entity.getGrowthLevel() + "  ";

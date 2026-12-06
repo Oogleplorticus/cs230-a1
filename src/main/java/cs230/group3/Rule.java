@@ -28,6 +28,10 @@ public class Rule {
         this.winCondition = winCondition;
     }
 
+	public RuleResult[] getResults() {
+		return results;
+	}
+
     /**
      * checks if the rules activation requirements are met
      * 
@@ -43,18 +47,6 @@ public class Rule {
         }
 
         return true;
-    }
-
-    /**
-     * Applies the rules results to entities
-     *
-     * @param entities All entities currently in the level.
-     */
-    public void applyResults(HashMap<String, Entity> entities)
-    throws IllegalArgumentException {
-        for (RuleResult result : results) {
-            result.apply(entities);
-        }
     }
 
     /**

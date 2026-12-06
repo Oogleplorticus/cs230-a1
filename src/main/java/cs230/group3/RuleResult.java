@@ -30,8 +30,20 @@ public final class RuleResult extends RuleMember {
         this.type = RRType.MOVE_ENTITY;
     }
 
+    public String getEntityType() {
+        return entityType;
+    }
+
+    public RRType getType() {
+        return type;
+    }
+
+    public String getMoveTo() {
+        return moveTo;
+    }
+
     public void apply(HashMap<String, Entity> entities)
-    throws IllegalArgumentException {
+    throws IllegalArgumentException, IllegalStateException {
         if (!entities.containsKey(entityType)) {
             throw new IllegalArgumentException(
                 "Entities does not contain result entity");
@@ -53,9 +65,8 @@ public final class RuleResult extends RuleMember {
                 break;
 
             case MOVE_ENTITY:
-                // TODO
-                System.err.println("MOVE ENTITY NOT IMPLEMENTED YET");
-                break;
+                throw new IllegalStateException(
+                    "apply called for move entity result");
         }
     }
 }

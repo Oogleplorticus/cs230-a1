@@ -9,24 +9,24 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 /**
- * The level leaderboard. Shows the top 5 players for one level, ranked by
- * the fewest attempts. Scores are saved in a text file so they are kept
- * between runs of the game.
+ * class representing a level leaderboard
+ * Shows the top 5 players for one level, ranked by the fewest attempts
+ * Scores are saved in a text file so they are kept between runs of the game
  *
  * @author Roni Manosalvas
  */
 public class Leaderboard extends VBox {
-
     private static final int MAX_ENTRIES = 5;
+
     private String filename;
     private ArrayList<String> names = new ArrayList<>();
     private ArrayList<Integer> attempts = new ArrayList<>();
     private GridPane grid = new GridPane();
 
     /**
-     * Creates the leaderboard for one level and loads any saved scores.
+     * Creates a leaderboard for one level and loads any saved scores
      *
-     * @param levelName The name of the level, used to pick the save file.
+     * @param levelName The name of the level
      */
     public Leaderboard(String levelName) {
         super(8);
@@ -45,11 +45,11 @@ public class Leaderboard extends VBox {
     }
 
     /**
-     * Adds a score. It only counts if it is good enough for the top 5,
-     * and each player only appears once (with their best score).
+     * Adds a score. It only counts if it is good enough for the top 5
+     * Each player only appears once (with their best score)
      *
-     * @param playerName   The player who won the level.
-     * @param attemptCount How many attempts it took them.
+     * @param playerName   The player who won the level
+     * @param attemptCount How many attempts it took them
      */
     public void addScore(String playerName, int attemptCount) {
         // If the player is already on the board, only keep their better score
@@ -82,7 +82,7 @@ public class Leaderboard extends VBox {
     }
 
     /**
-     * Redraws the table: the headings, then one row per score.
+     * Redraws the table: the headings, then one row per score
      */
     private void showScores() {
         grid.getChildren().clear();
@@ -99,7 +99,7 @@ public class Leaderboard extends VBox {
     }
 
     /**
-     * Saves the scores to the file, one "name,attempts" line per score.
+     * Saves the scores to the file
      */
     private void saveScores() {
         try {
@@ -114,7 +114,7 @@ public class Leaderboard extends VBox {
     }
 
     /**
-     * Loads the scores from the file, if there is one.
+     * Loads the scores from the file, if there is one
      */
     private void loadScores() {
         File file = new File(filename);
@@ -137,10 +137,10 @@ public class Leaderboard extends VBox {
     }
 
     /**
-     * Creates a bold label for a column heading.
+     * Creates a bold label for a column heading
      *
-     * @param text The heading text.
-     * @return The heading label.
+     * @param text The heading text
+     * @return The heading label
      */
     private Label createHeader(String text) {
         Label header = new Label(text);

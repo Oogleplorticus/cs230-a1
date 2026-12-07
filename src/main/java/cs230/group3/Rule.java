@@ -2,7 +2,8 @@ package cs230.group3;
 import java.util.HashMap;
 
 /**
- * a single rule that checks an entities current state applies effects.
+ * Class representing a rule
+ * 
  * @author Othman Al Delemy, Toby Newton
  */
 public class Rule {
@@ -12,12 +13,12 @@ public class Rule {
     private boolean winCondition;
 
     /**
-     * Constructs a new Rule.
+     * Creates a rule with a trigger entity, requirements, results and a win condition flag
      *
      * @param triggerEntityType The entity type that triggers this rule when activated
      * @param requirements      The requirements for the rule to be applied
      * @param results           The result if the rule is applied
-     * @param winCondition      True if completing this rule wins the level
+     * @param winCondition      True if triggering this rule wins the level
      */
     public Rule(String triggerEntityType, RuleRequirement[] requirements,
         RuleResult[] results, boolean winCondition) {
@@ -28,9 +29,32 @@ public class Rule {
         this.winCondition = winCondition;
     }
 
+	/**
+	 * Getter for results
+	 * 
+	 * @return the rules results
+	 */
 	public RuleResult[] getResults() {
 		return results;
 	}
+	
+	/**
+     * Getter for triggerEntityType
+     *
+     * @return The trigger entity type
+     */
+    public String getTriggerEntityType() {
+        return triggerEntityType;
+    }
+
+    /**
+     * Getter for winCondition
+     *
+     * @return true if this rule is a win condition
+     */
+    public boolean isWinCondition() {
+        return winCondition;
+    }
 
     /**
      * checks if the rules activation requirements are met
@@ -47,23 +71,5 @@ public class Rule {
         }
 
         return true;
-    }
-
-    /**
-     * Gets the entity type that triggers this rule.
-     *
-     * @return The trigger entity type name.
-     */
-    public String getTriggerEntityType() {
-        return triggerEntityType;
-    }
-
-    /**
-     * Checks whether this rule triggers the level win state.
-     *
-     * @return true if this is a win condition rule.
-     */
-    public boolean isWinCondition() {
-        return winCondition;
     }
 }

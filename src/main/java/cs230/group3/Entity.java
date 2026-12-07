@@ -3,18 +3,25 @@ package cs230.group3;
 import javafx.scene.image.Image;
 
 /**
- * Class used to represent entities/sprites
+ * Class representing a unique entity
  *
- * @author joshcook, tobynewton
+ * @author Josh Cook, Toby Newton
  */
 public class Entity {
-    private final int DEFAULT_GROWTH_LEVEL = 0;
+    private static final int DEFAULT_GROWTH_LEVEL = 0;
 
     private String type;
     private Image[] sprites;
-    private int growthLevel;
     private boolean grows;
+    private int growthLevel;
 
+    /**
+     * Creates an entity from a type, a sprite list and a grows flag
+     * 
+     * @param type the entity type name
+     * @param sprites the sprites the entity should use
+     * @param grows whether the entity spreads on the map
+     */
     public Entity(String type, Image[] sprites, boolean grows) {
         this.type = type;
         this.sprites = sprites;
@@ -23,53 +30,69 @@ public class Entity {
     }
 
     /**
-     * Method to get the current type of entity
+     * Getter for type
      *
-     * @return entities type
+     * @return the entity type (Name) of the entity
      */
     public String getType() {
         return type;
     }
 
+    /**
+     * Getter for grows
+     * 
+     * @return true when the entity would grow on the map when it levels up
+     */
     public boolean getGrows() {
         return grows;
     }
 
     /**
-     * Method to return the correct image based on an entities growth level
-     *
-     * @return a sprite based on an index
-     */
-    public Image getCurrentSprite() {
-        if (growthLevel == 0) {
-            return sprites[0];
-
-        } if (growthLevel >= sprites.length) {
-            return sprites[sprites.length - 1];
-
-        } else {
-            return  sprites[growthLevel - 1];
-        }
-    }
-
-    /**
-     * The following methods are getters / setters
-     *
-     * @return
-     * return values
+     * Getter for growthLevel
+     * 
+     * @return the growth level of the entity
      */
     public int getGrowthLevel() {
         return growthLevel;
     }
 
+    /**
+     * Setter for growthLevel
+     * 
+     * @param growthLevel the new growth level of the entity
+     */
     public void setGrowthLevel(int growthLevel) {
         this.growthLevel = growthLevel;
     }
 
+    /**
+     * Getter for active
+     * 
+     * @return true if the entity is active
+     */
     public boolean isActive() {
         return growthLevel > 0;
     }
 
+    /**
+     * Method to return the display sprite
+     * based on the entities growth level
+     *
+     * @return the sprite the entity should be displayed as
+     */
+    public Image getCurrentSprite() {
+        if (growthLevel == 0) {
+            // inactive entity, no sprite
+            return null;
 
+        } if (growthLevel >= sprites.length) {
+            // level higher than we have distinct sprites
+            // use the highest level sprite we have
+            return sprites[sprites.length - 1];
+
+        } else {
+            // get sprite based on level
+            return  sprites[growthLevel - 1];
+        }
+    }
 }
-

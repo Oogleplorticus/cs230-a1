@@ -17,6 +17,7 @@ import java.util.Scanner;
  * @author Othman Al Delemy
  */
 public class MainMenuController {
+    private static ArrayList<PlayerProfile> allProfiles = new ArrayList<>();
 
     @FXML
     private TextField nameBox;
@@ -30,16 +31,19 @@ public class MainMenuController {
     @FXML
     private Button level2Btn;
 
-    private static ArrayList<PlayerProfile> allProfiles = new ArrayList<>();
     private PlayerProfile currentPlayer = null;
 
+    /**
+     * FXML initialisation function
+     */
     @FXML
     public void initialize() {
         loadProfiles();
     }
 
     /**
-     * Runs when the user clicks the "Create Profile" button.
+     * Runs when the user clicks the "Create Profile" button
+     * Creates a player profile
      */
     @FXML
     public void createButtonClicked() {
@@ -73,13 +77,17 @@ public class MainMenuController {
         saveProfiles();
     }
 
+    /**
+     * Updates selected player when player list clicked
+     */
     @FXML 
     public void playerListClicked() {
         selectPlayerFromList();
     }
 
     /**
-     * Runs when the user clicks the "Delete Selected Profile" button.
+     * Runs when the user clicks the "Delete Selected Profile" button
+     * Deletes a user profile
      */
     @FXML
     public void deleteButtonClicked() {
@@ -106,7 +114,8 @@ public class MainMenuController {
     }
 
     /**
-     * Runs when the user clicks "Play Level 1".
+     * Runs when the user clicks "Play Level 1"
+     * Loads and plays level 1
      */
     @FXML
     public void playLevel1Clicked() {
@@ -116,8 +125,7 @@ public class MainMenuController {
             return;
         }
         try {
-            LevelLoader loader = new LevelLoader();
-            Level level = loader.loadLevel("level1.txt");
+            Level level = LevelLoader.loadLevel("level1.txt");
             currentPlayer.recordAttempt("Level 1");
             saveProfiles();
 
@@ -131,7 +139,8 @@ public class MainMenuController {
     }
 
     /**
-     * Runs when the user clicks "Play Level 2".
+     * Runs when the user clicks "Play Level 2"
+     * Loads and plays level 2
      */
     @FXML
     public void playLevel2Clicked() {
@@ -145,8 +154,7 @@ public class MainMenuController {
             return;
         }
         try {
-            LevelLoader loader = new LevelLoader();
-            Level level = loader.loadLevel("level2.txt");
+            Level level = LevelLoader.loadLevel("level2.txt");
             currentPlayer.recordAttempt("Level 2");
             saveProfiles();
 
@@ -160,7 +168,8 @@ public class MainMenuController {
     }
 
     /**
-     * Runs when the user clicks "Load Saved Game".
+     * Runs when the user clicks "Load Saved Game"
+     * Loads the saved game
      */
     @FXML
     public void loadGameClicked() {
@@ -176,8 +185,7 @@ public class MainMenuController {
             String[] save = saveScanner.nextLine().trim().split("\\s+");
             saveScanner.close();
 
-            LevelLoader LL = new LevelLoader();
-            Level level = LL.loadLevel(save[0]);
+            Level level = LevelLoader.loadLevel(save[0]);
             if (currentPlayer.getAttempts(level.getName()) == 0) {
                 currentPlayer.recordAttempt(level.getName());
                 saveProfiles();
@@ -224,6 +232,9 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Saves profiles to file
+     */
     public static void saveProfiles() {
         try {
             java.io.PrintWriter out = new java.io.PrintWriter("profiles.txt");
@@ -237,6 +248,9 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Loads profiles from file
+     */
     private void loadProfiles() {
         allProfiles.clear();
         playerList.getItems().clear();
@@ -264,5 +278,4 @@ public class MainMenuController {
             messageLabel.setText("Could not load profiles.");
         }
     }
-
 }

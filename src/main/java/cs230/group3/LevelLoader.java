@@ -9,6 +9,11 @@ import java.util.Scanner;
 
 import javafx.scene.image.Image;
 
+/**
+ * Class for loading levels
+ * 
+ * @author Toby Newton
+ */
 public final class LevelLoader {
     private static final String ENTITIES_SECTION_LABEL = "ENTITIES:";
     private static final String LAYOUT_SECTION_LABEL = "LAYOUT:";
@@ -21,19 +26,26 @@ public final class LevelLoader {
 
     private static final String RULE_MOVE_STRING = "MOVE";
 
-    private HashMap<String, Entity> entities;
-    private HashMap<String, Entity> entityShorthands;
-    private LevelMap map;
-    private Rule[] rules;
+    private static HashMap<String, Entity> entities;
+    private static HashMap<String, Entity> entityShorthands;
+    private static LevelMap map;
+    private static Rule[] rules;
 
-    public LevelLoader() {
-        entities = null;
-        entityShorthands = null;
-        map = null;
-        rules = null;
-    }
+    /**
+     * Private contstructor to enforce
+     * exclusive use of static methods
+     */
+    private LevelLoader() {}
 
-    public Level loadLevel(String filePath)
+    /**
+     * Loads a level from a file path
+     * 
+     * @param filePath the path to load the level from
+     * @return the loaded level
+     * @throws FileNotFoundException
+     * @throws IllegalLevelFormatException
+     */
+    public static Level loadLevel(String filePath)
     throws FileNotFoundException, IllegalLevelFormatException {
         // open file
         File levelFile = new File(filePath);
@@ -57,7 +69,14 @@ public final class LevelLoader {
         return level;
     }
 
-    private void parseEntities(Scanner levelScanner)
+    /**
+     * Parses the entities section of a file
+     * 
+     * @param levelScanner the file scanner, at the entities section
+     * @throws IllegalLevelFormatException
+     * @throws FileNotFoundException
+     */
+    private static void parseEntities(Scanner levelScanner)
     throws IllegalLevelFormatException, FileNotFoundException {
         entities = new HashMap<>();
         entityShorthands = new HashMap<>();
@@ -110,6 +129,14 @@ public final class LevelLoader {
         }
     }
 
+    /**
+     * Takes a list of sprite paths
+     * and loads the related sprites
+     * 
+     * @param spriteList the list of sprite paths
+     * @return the list of loaded sprites
+     * @throws FileNotFoundException
+     */
     private static Image[] loadSpriteList(String[] spriteList)
     throws FileNotFoundException {
         Image[] sprites = new Image[spriteList.length];
@@ -121,7 +148,13 @@ public final class LevelLoader {
         return sprites;
     }
 
-    private void parseLayout(Scanner levelScanner)
+    /**
+     * Parses the layout section of a file
+     * 
+     * @param levelScanner the file scanner, at the layout section
+     * @throws IllegalLevelFormatException
+     */
+    private static void parseLayout(Scanner levelScanner)
     throws IllegalLevelFormatException {
         // get width and height
         if (!levelScanner.hasNextInt()) {
@@ -168,7 +201,13 @@ public final class LevelLoader {
         }
     }
 
-    private void parseRules(Scanner levelScanner)
+    /**
+     * Parses the rules section of the file
+     * 
+     * @param levelScanner the file scanner, at the rules section label
+     * @throws IllegalLevelFormatException
+     */
+    private static void parseRules(Scanner levelScanner)
     throws IllegalLevelFormatException {
         if (!levelScanner.hasNextLine()
             || !levelScanner.nextLine().equals(RULES_SECTION_LABEL)) {
@@ -183,7 +222,7 @@ public final class LevelLoader {
             && !isSectionLabel(currentLine = levelScanner.nextLine().trim())) {
             
             try {
-                rulesList.add(parseRule(levelScanner, currentLine));
+                rulesList.add(parseRule(currentLine));
             } catch (NumberFormatException e) {
                 throw new IllegalLevelFormatException(e.getMessage());
 
@@ -195,7 +234,14 @@ public final class LevelLoader {
         rules = rulesList.toArray(new Rule[rulesList.size()]);
     }
 
-    private Rule parseRule(Scanner levelScanner, String ruleString)
+    /**
+     * Parses one rule from the file
+     * 
+     * @param ruleString the rule as a string
+     * @return the parsed rule
+     * @throws IllegalLevelFormatException
+     */
+    private static Rule parseRule(String ruleString)
     throws IllegalLevelFormatException {
         // check if win condition
         boolean winCondition = false;
@@ -254,6 +300,13 @@ public final class LevelLoader {
         return new Rule(triggerEntity, requirements, results, winCondition);
     }
 
+    /**
+     * Converts a string to a rule requirement type
+     * 
+     * @param s the string to convert
+     * @return the rule requirement type
+     * @throws IllegalLevelFormatException
+     */
     private static RuleRequirement.RRType stringToRequirementType(String s)
     throws IllegalLevelFormatException {
         switch (s) {
@@ -272,6 +325,13 @@ public final class LevelLoader {
         }
     }
 
+    /**
+     * Converts a string to a rule result type
+     * 
+     * @param s the string to convert
+     * @return the rule result type
+     * @throws IllegalLevelFormatException
+     */
     private static RuleResult.RRType stringToResultType(String s)
     throws IllegalLevelFormatException {
         switch (s) {
@@ -290,6 +350,12 @@ public final class LevelLoader {
         }
     }
 
+    /**
+     * Checks if a given string is a section label
+     * 
+     * @param s the string to check
+     * @return true if the string is a section label
+     */
     private static boolean isSectionLabel(String s) {
         return s.equals(ENTITIES_SECTION_LABEL)
             || s.equals(LAYOUT_SECTION_LABEL)

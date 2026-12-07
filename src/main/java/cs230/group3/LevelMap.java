@@ -5,16 +5,14 @@ import java.util.HashSet;
 import java.util.Random;
 
 /**
- * Manages the grid of tiles that make up a level and keeps track of where
- * each entity is positioned.
- * Also checks whether tiles are traversable when entities move or grow.
+ * Manages the grid of tiles that make up a level
+ * and keeps track of where each entity is positioned
  *
  * The grid stores references to entities,
  * so a single entity can occupy more than one tile
  *
- * @author Roni Manosalvas
+ * @author Roni Manosalvas, Toby Newton
  */
-
 public class LevelMap {
     private final int width;
     private final int height;
@@ -59,6 +57,11 @@ public class LevelMap {
         return height;
     }
 
+    /**
+     * Gets the visible width of the map in tiles
+     * 
+     * @return the visible width
+     */
     public int getVisibleWidth() {
         if (visibleMinX <= visibleMaxX) {
             return visibleMaxX - visibleMinX + 1;
@@ -67,6 +70,11 @@ public class LevelMap {
         }
     }
 
+    /**
+     * Gets the visible width of the map in tiles
+     * 
+     * @return the visible height
+     */
     public int getVisibleHeight() {
         if (visibleMinY <= visibleMaxY) {
             return visibleMaxY - visibleMinY + 1;
@@ -75,20 +83,37 @@ public class LevelMap {
         }
     }
 
+    /**
+     * Gets the entity at the position in the visible grid
+     * 
+     * @param pos the position relative to the visible grid
+     * @return the entity at the position
+    */
     public Entity getVisibleEntityAt(Position pos) {
         return grid[pos.getX() + visibleMinX][pos.getY() + visibleMinY];
     }
 
+    /**
+     * Gets the entity at the position in the grid
+     * 
+     * @param pos the position
+     * @return the entity at the position
+     */
     public Entity getEntityAt(Position pos) {
         return grid[pos.getX()][pos.getY()];
     }
 
+    /**
+     * Recaculates the visible bounds of the grid
+     * based on which entities are active
+     */
     public void recalculateVisible() {
         int xMin = width;
         int yMin = height;
         int xMax = 0;
         int yMax = 0;
 
+        // find bounds of active entities
         for (Position pos : findActiveEntities()) {
             xMin = pos.getX() < xMin ? pos.getX() : xMin;
             yMin = pos.getY() < yMin ? pos.getY() : yMin;
@@ -96,17 +121,24 @@ public class LevelMap {
             yMax = pos.getY() > yMax ? pos.getY() : yMax;
         }
 
+        // add padding if possible
         xMin = xMin > 0 ? xMin - 1 : 0;
         yMin = yMin > 0 ? yMin - 1 : 0;
         xMax = xMax + 1 < width ? xMax + 1 : width - 1;
         yMax = yMax + 1 < height ? yMax + 1 : height - 1;
 
+        // update current values
         visibleMinX = Math.min(visibleMinX, xMin);
         visibleMinY = Math.min(visibleMinY, yMin);
         visibleMaxX = Math.max(visibleMaxX, xMax);
         visibleMaxY = Math.max(visibleMaxY, yMax);
     }
 
+    /**
+     * Finds all active entities on the grid
+     * 
+     * @return A list of all active entity positions
+     */
     public Position[] findActiveEntities() {
         ArrayList<Position> positions = new ArrayList<>();
 
@@ -128,13 +160,22 @@ public class LevelMap {
      * @return true if tile is on the grid and isn't blocked otherwise false
      */
     public boolean isTraversable(Position pos) {
-        return grid[pos.getX()][pos.getY()] == null;
+        return isInbounds(pos)
+            && grid[pos.getX()][pos.getY()] == null;
     }
 
+    /**
+     * Finds a path from a position to the nearest instance of an entity
+     * 
+     * @param start The start position
+     * @param entity The entity to path to
+     * @return The list of positions constituting the path
+     */
     public Position[] pathToEntity(Position start, Entity entity) {
         ArrayList<Visit> visited = new ArrayList<>();
         ArrayList<Visit> toVisit = new ArrayList<>();
 
+        // do bfs
         toVisit.add(new Visit(null, start));
         Visit endVisit = null;
         while (toVisit.size() > 0 && endVisit == null) {
@@ -142,9 +183,11 @@ public class LevelMap {
             visited.add(visit);
 
             if (getEntityAt(visit.getTo()) == entity) {
+                // if entity is found, move to next step
                 endVisit = visit;
 
             } else {
+                // add new positions to search
                 Position pos = visit.getTo();
 
                 Position up = new Position(pos.getX(), pos.getY() + 1);
@@ -159,23 +202,20 @@ public class LevelMap {
             }
         }
 
+        // create the path by following the visits in reverse
         ArrayList<Position> path = new ArrayList<>();
         Visit visit = endVisit;
         while (visit != null && visit.getFrom() != null) {
             path.add(0, visit.getFrom());
-            for (Visit otherVisit : visited) {
+
+            boolean found = false;
+            for (int i = 0; i < visited.size() && !found; i++) {
+                Visit otherVisit = visited.get(i);
                 if (otherVisit.getTo().equals(visit.getFrom())) {
                     visit = otherVisit;
-                    // This break breaks the coding conventions
-                    // I understand that no break/continue is a "hard rule"
-                    // however I believe that this break makes the code easier to read
-                    // without this break the code would potentially skip path steps, so something needs to be done
-                    // the no-break alternative would require moving from a more understandable for-each loop to a normal for loop
-                    // as well as introducing another condition variable to tell when this value has been found
-                    // making the break the much simpler (to understand AND implement) option
-                    // if this was a longer loop I would also be questioning use of break
-                    // but without this comment the loop is only 6 lines, and not very hard to figure out
-                    break;
+                    // could be implemented much cleaner with a break
+                    // coding convention strikes again
+                    found = true;
                 }
             }
         }
@@ -183,6 +223,15 @@ public class LevelMap {
         return path.toArray(new Position[path.size()]);
     }
 
+    /**
+     * Attempt to add visit to toVisit
+     * Do nothing if not possible
+     * 
+     * @param visit the visit to attempt to add
+     * @param entity the entity that is being searched for
+     * @param visited the list of already made visits
+     * @param toVisit the list of visits to make
+     */
     private void tryAddToVisit(Visit visit, Entity entity,
         ArrayList<Visit> visited, ArrayList<Visit> toVisit) {
 
@@ -195,6 +244,13 @@ public class LevelMap {
         }
     }
 
+    /**
+     * Find the first instance of an entity in the grid
+     * Intended to be used on entities with only one instance
+     * 
+     * @param entity the entity to search for
+     * @return the position it was found at, or null if not found
+     */
     public Position findEntity(Entity entity) {
         for (int x = 0; x < grid.length; x++) {
             for (int y = 0; y < grid[0].length; y++) {
@@ -206,6 +262,13 @@ public class LevelMap {
         return null;
     }
 
+    /**
+     * Finds all instances of an entity in the grid
+     * Intended to be used on entities with multiple instances
+     * 
+     * @param entity the entity to search for
+     * @return a list of locations it was found at
+     */
     public Position[] findEntities(Entity entity) {
         ArrayList<Position> positions = new ArrayList<>();
 
@@ -219,6 +282,12 @@ public class LevelMap {
         return positions.toArray(new Position[positions.size()]);
     }
 
+    /**
+     * Checks if a position is inbounds
+     * 
+     * @param pos the position to check
+     * @return true if inbounds, false if not
+     */
     private boolean isInbounds(Position pos) {
         return pos.getX() > 0
             && pos.getY() > 0
@@ -227,13 +296,18 @@ public class LevelMap {
     }
 
     /**
-     * The placement of an entity within the grid.
+     * Places an entity within the grid
      *
      * @param entity The entity to place
      * @param x The column to place the entity in
      * @param y The row to place the entity in
      */
-    public void positionEntity(Entity entity, Position pos){
+    public void positionEntity(Entity entity, Position pos)
+    throws IllegalArgumentException {
+        if (!isInbounds(pos)) {
+            throw new IllegalArgumentException(
+                "Cannot position entity out of bounds");
+        }
         grid[pos.getX()][pos.getY()] = entity;
     }
 
@@ -265,6 +339,11 @@ public class LevelMap {
         positionEntity(entity, pos);
     }
 
+    /**
+     * Makes an entity grow to a random adjacent position on the map
+     * 
+     * @param entity the entity to make grow
+     */
     public void growEntity(Entity entity) {
         Position[] entityPositions = findEntities(entity);
         

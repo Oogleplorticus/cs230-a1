@@ -11,9 +11,12 @@ import java.io.IOException;
  * @author Othman Al Delemy
  */
 public class Main extends Application {
-
     public static Stage mainStage;
 
+	/**	(non-Javadoc)
+	 * 
+	 * @see javafx.application.Application#start(javafx.stage.Stage)
+	 */
     @Override
     public void start(Stage stage) throws IOException {
         mainStage = stage;
@@ -24,6 +27,9 @@ public class Main extends Application {
         stage.show();
     }
 
+	/**
+	 * The main function
+	 */
     public static void main(String[] args) {
         launch();
     }

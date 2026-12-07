@@ -2,7 +2,15 @@ package cs230.group3;
 
 import java.util.HashMap;
 
+/**
+ * Class representing a rule result
+ * 
+ * @author Toby Newton
+ */
 public final class RuleResult extends RuleMember {
+    /**
+     * Enum of the result types
+     */
     public enum RRType {
         ADD_LEVEL,
         SUB_LEVEL,
@@ -13,7 +21,16 @@ public final class RuleResult extends RuleMember {
     private RRType type;
     private String moveTo;
 
-    public RuleResult(String entityType, int ruleLevel, RRType type) {
+    /**
+     * Creates a rule result from an entity type, level and result type
+     * 
+     * @param entityType
+     * @param ruleLevel
+     * @param type
+     * @throws IllegalArgumentException
+     */
+    public RuleResult(String entityType, int ruleLevel, RRType type)
+    throws IllegalArgumentException {
         super(entityType, ruleLevel);
 
         if (type == RRType.MOVE_ENTITY) {
@@ -24,24 +41,54 @@ public final class RuleResult extends RuleMember {
         this.type = type;
     }
 
+    /**
+     * Creates a rule result from and entity type, a destination entity type
+     * uses the result type of MOVE_ENTITY
+     * 
+     * @param entityType the entity to move
+     * @param moveTo the destination entity
+     */
     public RuleResult(String entityType, String moveTo) {
         super(entityType, 0);
         this.moveTo = moveTo;
         this.type = RRType.MOVE_ENTITY;
     }
 
+    /**
+     * Getter for entitytype
+     * 
+     * @return the result's applied to entity type
+     */
     public String getEntityType() {
         return entityType;
     }
 
+    /**
+     * Getter for type
+     * 
+     * @return the result type
+     */
     public RRType getType() {
         return type;
     }
 
+    /**
+     * Getter for moveTod
+     * 
+     * @return the move destination of the rule
+     */
     public String getMoveTo() {
         return moveTo;
     }
 
+    /**
+     * Applies a non move rule result
+     * 
+     * @param entities the entities to apply to
+     * @param map the map to apply to
+     * @throws IllegalArgumentException
+     * @throws IllegalStateException
+     */
     public void apply(HashMap<String, Entity> entities, LevelMap map)
     throws IllegalArgumentException, IllegalStateException {
         if (!entities.containsKey(entityType)) {

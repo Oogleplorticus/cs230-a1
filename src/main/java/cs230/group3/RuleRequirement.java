@@ -2,7 +2,15 @@ package cs230.group3;
 
 import java.util.HashMap;
 
+/**
+ * Class representing a rule requirement
+ * 
+ * @author Toby Newton
+ */
 public final class RuleRequirement extends RuleMember {
+	/**
+	 * Enum of the requirement types
+	 */
     public enum RRType {
         ENTITY_GREATER_THAN_LEVEL,
         ENTITY_LESS_THAN_LEVEL,
@@ -11,12 +19,25 @@ public final class RuleRequirement extends RuleMember {
 
     private RRType type;
 
+	/**
+	 * Creates a rule requirement from an entity type, level and requirement type
+	 * 
+	 * @param entityType the entity to check
+	 * @param ruleLevel the level to check with
+	 * @param type the requirement type
+	 */
     public RuleRequirement(String entityType, int ruleLevel, RRType type) {
-
         super(entityType, ruleLevel);
         this.type = type;
     }
 
+	/**
+	 * Checks if the requirement is fulfilled
+	 * 
+	 * @param entities the entities in the level
+	 * @return true if the requirement is fulfilled, false if not
+	 * @throws IllegalArgumentException
+	 */
     public boolean isFulfilled(HashMap<String, Entity> entities)
     throws IllegalArgumentException {
         if (!entities.containsKey(entityType)) {

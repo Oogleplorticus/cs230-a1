@@ -1,5 +1,6 @@
 package cs230.group3;
 
+import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -10,15 +11,20 @@ public class Level {
     private static final Duration UPGRADE_KEYFRAME_TIME = Duration.millis(500);
     private static final Duration PATH_KEYFRAME_TIME = Duration.millis(100);
 
+    public static final String SAVE_PATH = "saved_game.txt";
+
     private boolean won = false;
+    private String filepath;
     private String name;
     private HashMap<String, Entity> entities;
     private LevelMap map;
     private Rule[] rules;
+    private ArrayList<String> activatedEntities = new ArrayList<>();
 
-    public Level(String name, HashMap<String, Entity>  entities,
-        LevelMap map, Rule[] rules) {
+    public Level(String filePath, String name,
+        HashMap<String, Entity> entities, LevelMap map, Rule[] rules) {
 
+        this.filepath = filePath;
         this.name = name;
         this.entities = entities;
         this.map = map;
@@ -53,7 +59,8 @@ public class Level {
         }
 
         // set the entity to be active
-        this.entities.get(entityName).setGrowthLevel(1);
+        entities.get(entityName).setGrowthLevel(1);
+        activatedEntities.add(entityName);
 
         // find the first rule with met requirements
         Rule appliedRule = null;
@@ -155,5 +162,21 @@ public class Level {
 
             return keyframes;
         }
+    }
+
+    public void saveToFile() {
+        try {
+            FileWriter writer = new FileWriter(SAVE_PATH);
+
+            writer.write(filepath);
+            for (String entity : activatedEntities) {
+                writer.write(" " + entity);
+            }
+
+            writer.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        
     }
 }

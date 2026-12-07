@@ -45,7 +45,7 @@ public final class LevelLoader {
         levelScanner.close();
 
         // create level object and clean up own state
-        Level level = new Level(name, entities, map, rules);
+        Level level = new Level(filePath, name, entities, map, rules);
         entities = null;
         entityShorthands = null;
         map = null;

@@ -2,16 +2,16 @@ package cs230.group3;
 
 /**
  * Class representing a position in the layout grid
- * 
+ *
  * @author Toby Newton
  */
 public final class Position {
     private int x;
     private int y;
-    
+
     /**
      * Creates a position from an x and y coordinate
-     * 
+     *
      * @param x the x coordinate
      * @param y the y coordinate
      */
@@ -22,7 +22,7 @@ public final class Position {
 
     /**
      * Getter for x
-     * 
+     *
      * @return the x position
      */
     public int getX() {
@@ -31,7 +31,7 @@ public final class Position {
 
     /**
      * Getter for y
-     * 
+     *
      * @return the y position
      */
     public int getY() {
@@ -39,7 +39,7 @@ public final class Position {
     }
 
     /**    (non-Javadoc)
-     * 
+     *
      * @see java.lang.Object#equals(java.lang.Object)
      */
     @Override
@@ -53,7 +53,7 @@ public final class Position {
     }
 
     /**    (non-Javadoc)
-     * 
+     *
      * @see java.lang.Object#hashCode()
      */
     @Override

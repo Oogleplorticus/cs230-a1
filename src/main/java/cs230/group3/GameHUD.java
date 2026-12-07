@@ -42,7 +42,7 @@ public final class GameHUD extends BorderPane {
 
     /**
      * Creates a GameHUD of a level for a player
-     * 
+     *
      * @param level the level to load and play
      * @param player the player who is playing
      */
@@ -71,13 +71,14 @@ public final class GameHUD extends BorderPane {
             player.unlockLevel("Level 2");
             MainMenuController.saveProfiles();
             statusText.setText(statusText.getText() + "You win! Level 2 Unlocked!");
-            leaderboard.addScore(player.getPlayerName(), player.getAttempts(level.getName()));
+            leaderboard.addScore(player.getPlayerName(),
+                player.getAttempts(level.getName()));
         }
     }
 
     /**
      * Draws a map on the hud
-     * 
+     *
      * @param map the map to draw
      */
     public void drawMap(LevelMap map) {
@@ -92,13 +93,18 @@ public final class GameHUD extends BorderPane {
         for (int y = 0; y < map.getVisibleHeight(); y++) {
             for (int x = 0; x < map.getVisibleWidth(); x++) {
                 // Draw grass tile
-                gc.setFill((x + y) % 2 == 0 ? Color.web("#8fd18f") : Color.web("#7cc47c"));
-                gc.fillRect(x * TILE_SIZE_PX, y * TILE_SIZE_PX, TILE_SIZE_PX, TILE_SIZE_PX);
+                gc.setFill((x + y) % 2 == 0 ?
+                    Color.web("#8fd18f")
+                    : Color.web("#7cc47c"));
+                gc.fillRect(x * TILE_SIZE_PX, y * TILE_SIZE_PX,
+                    TILE_SIZE_PX, TILE_SIZE_PX);
 
                 // If an active entity is on this tile, draw it
                 Entity e = map.getVisibleEntityAt(new Position(x, y));
                 if (e != null && e.isActive()) {
-                    gc.drawImage(e.getCurrentSprite(), x * TILE_SIZE_PX, y * TILE_SIZE_PX, TILE_SIZE_PX, TILE_SIZE_PX);
+                    gc.drawImage(e.getCurrentSprite(),
+                        x * TILE_SIZE_PX, y * TILE_SIZE_PX,
+                        TILE_SIZE_PX, TILE_SIZE_PX);
                 }
             }
         }
@@ -117,7 +123,8 @@ public final class GameHUD extends BorderPane {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Label playerLabel = new Label("Player: " + player.getPlayerName());
-        Label attemptsLabel = new Label("Attempts: " + player.getAttempts(level.getName()));
+        Label attemptsLabel = new Label("Attempts: "
+            + player.getAttempts(level.getName()));
 
         HBox bar = new HBox(20, levelLabel, spacer, playerLabel, attemptsLabel);
         bar.setAlignment(Pos.CENTER_LEFT);
@@ -188,7 +195,7 @@ public final class GameHUD extends BorderPane {
 
     /**
      * Completes the more complex configuration of an entity button
-     * 
+     *
      * @param buttons the list of all entity buttons
      * @param button the entity button that is being configured
      */
@@ -264,7 +271,8 @@ public final class GameHUD extends BorderPane {
 
         quitButton.setOnAction(e -> {
             try {
-                FXMLLoader loader = new FXMLLoader(Main.class.getResource("MainMenu.fxml"));
+                FXMLLoader loader = new FXMLLoader(
+                    Main.class.getResource("MainMenu.fxml"));
                 Main.mainStage.setScene(new Scene(loader.load(), 600, 500));
             } catch (Exception ex) {
                 ex.printStackTrace();

@@ -9,14 +9,14 @@ import javafx.util.Duration;
 
 /**
  * Class representing a level
- * 
+ *
  * @author Toby Newton
  */
 public class Level {
+    public static final String SAVE_PATH = "saved_game.txt";
+
     private static final Duration UPGRADE_KEYFRAME_TIME = Duration.millis(500);
     private static final Duration PATH_KEYFRAME_TIME = Duration.millis(100);
-
-    public static final String SAVE_PATH = "saved_game.txt";
 
     private boolean won = false;
     private String filepath;
@@ -29,7 +29,7 @@ public class Level {
     /**
      * Creates a level with a filepath, name, set of entities
      * map layout and set of rules
-     * 
+     *
      * @param filePath the filepath the level was loaded from
      * @param name     the name of the level
      * @param entities the hash map of entities where the key is the entity type
@@ -51,7 +51,7 @@ public class Level {
 
     /**
      * Getter for won
-     * 
+     *
      * @return true if the level has been won
      */
     public boolean isWon() {
@@ -60,7 +60,7 @@ public class Level {
 
     /**
      * Getter for activatedEntities
-     * 
+     *
      * @return the list of entities that have been activated
      */
     public ArrayList<String> getActivatedEntities() {
@@ -69,7 +69,7 @@ public class Level {
 
     /**
      * Getter for name
-     * 
+     *
      * @return the name of the level
      */
     public String getName() {
@@ -78,7 +78,7 @@ public class Level {
 
     /**
      * Getter for map
-     * 
+     *
      * @return the map layout of the level
      */
     public LevelMap getMap() {
@@ -87,7 +87,7 @@ public class Level {
 
     /**
      * Getter for entities
-     * 
+     *
      * @return the hash map of entities in the level
      */
     public HashMap<String, Entity> getEntities() {
@@ -96,7 +96,7 @@ public class Level {
 
     /**
      * Instantly activates the given entity
-     * 
+     *
      * @param entityName the entity to activate
      * @throws IllegalArgumentException
      * @throws IllegalStateException
@@ -112,30 +112,9 @@ public class Level {
                 this.won = true;
             }
 
-            // convert to keyframes and add to list
+            // apply results
             for (RuleResult result : appliedRule.getResults()) {
-                if (result.getType() != RuleResult.RRType.MOVE_ENTITY) {
-                    result.apply(entities, map);
-                } else {
-                    if (!entities.containsKey(result.getEntityType())) {
-                        throw new IllegalArgumentException(
-                            "Entities does not contain result entity");
-                    }
-                    if (!entities.containsKey(result.getMoveTo())) {
-                        throw new IllegalArgumentException(
-                            "Entities does not contain move to entity");
-                    }
-
-                    Position startPosition = map.findEntity(
-                        entities.get(result.getEntityType()));
-                    
-                    Position[] path = map.pathToEntity(
-                        startPosition, entities.get(result.getMoveTo()));
-                    
-                    if (path.length > 0) {
-                        map.moveEntity(entities.get(result.getEntityType()), path[path.length - 1]);
-                    }
-                }
+                applyResult(result);
             }
         }
     }
@@ -143,7 +122,7 @@ public class Level {
     /**
      * Activates the given entity and returns a list of keyframes
      * so its effects can be applied over time
-     * 
+     *
      * @param hud the GameHud associated with the level
      * @param entityName the name of the entity to activate
      * @return a list of keyframes that will apply the effects of adding the entity
@@ -179,7 +158,7 @@ public class Level {
                 Duration lastKeyframeTime = keyframes.size() > 0 ?
                     keyframes.get(keyframes.size() - 1).getTime()
                     : Duration.ZERO;
-                
+
                 keyframes.addAll(resultToKeyframes(
                     hud, result, lastKeyframeTime, movedEntities));
             }
@@ -198,8 +177,57 @@ public class Level {
     }
 
     /**
+     * Saves the level state to a file
+     */
+    public void saveToFile() {
+        try {
+            FileWriter writer = new FileWriter(SAVE_PATH);
+
+            writer.write(filepath);
+            for (String entity : activatedEntities) {
+                writer.write(" " + entity);
+            }
+
+            writer.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Instantly applies a rule result
+     *
+     * @param result the result to apply
+     */
+    private void applyResult(RuleResult result) {
+        if (result.getType() != RuleResult.RRType.MOVE_ENTITY) {
+            result.apply(entities, map);
+        } else {
+            if (!entities.containsKey(result.getEntityType())) {
+                throw new IllegalArgumentException(
+                    "Entities does not contain result entity");
+            }
+            if (!entities.containsKey(result.getMoveTo())) {
+                throw new IllegalArgumentException(
+                    "Entities does not contain move to entity");
+            }
+
+            Position startPosition = map.findEntity(
+                entities.get(result.getEntityType()));
+
+            Position[] path = map.pathToEntity(
+                startPosition, entities.get(result.getMoveTo()));
+
+            if (path.length > 0) {
+                map.moveEntity(entities.get(
+                    result.getEntityType()), path[path.length - 1]);
+            }
+        }
+    }
+
+    /**
      * Helper function for validating activated entities
-     * 
+     *
      * @param entityName the activated entity
      * @throws IllegalArgumentException
      * @throws IllegalStateException
@@ -218,7 +246,7 @@ public class Level {
 
     /**
      * Sets an entity to be active
-     * 
+     *
      * @param entityName the name of the entity to be activated
      */
     private void setEntityActive(String entityName) {
@@ -228,7 +256,7 @@ public class Level {
 
     /**
      * Finds the first rule with met requirements
-     * 
+     *
      * @param entityName the triggered entity
      * @return the first rule found, or null if no rule had its requirements met
      */
@@ -236,7 +264,7 @@ public class Level {
         for (int i = 0; i < rules.length; i++) {
             if (rules[i].getTriggerEntityType().equals(entityName)
                 && rules[i].requirementsMet(entities)) {
-                
+
                 return rules[i];
             }
         }
@@ -246,7 +274,7 @@ public class Level {
     /**
      * Converts a RuleResult to a list of keyframes
      * that apply its effects
-     * 
+     *
      * @param hud the GameHud associated with the level
      * @param result the RuleResult to convert
      * @param lastKeyframeTime the time to base the new keyframes off of
@@ -285,10 +313,10 @@ public class Level {
             // get initial position and pathfind to desired entity
             Position startPosition = map.findEntity(
                 entities.get(result.getEntityType()));
-            
+
             Position[] path = map.pathToEntity(
                 startPosition, entities.get(result.getMoveTo()));
-            
+
             // create keyframe for each position in the path
             ArrayList<KeyFrame> keyframes = new ArrayList<>();
             for (Position pos : path) {
@@ -307,24 +335,6 @@ public class Level {
             }
 
             return keyframes;
-        }
-    }
-
-    /**
-     * Saves the level state to a file
-     */
-    public void saveToFile() {
-        try {
-            FileWriter writer = new FileWriter(SAVE_PATH);
-
-            writer.write(filepath);
-            for (String entity : activatedEntities) {
-                writer.write(" " + entity);
-            }
-
-            writer.close();
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 }

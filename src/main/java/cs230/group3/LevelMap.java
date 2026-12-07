@@ -59,7 +59,7 @@ public class LevelMap {
 
     /**
      * Gets the visible width of the map in tiles
-     * 
+     *
      * @return the visible width
      */
     public int getVisibleWidth() {
@@ -72,7 +72,7 @@ public class LevelMap {
 
     /**
      * Gets the visible width of the map in tiles
-     * 
+     *
      * @return the visible height
      */
     public int getVisibleHeight() {
@@ -85,7 +85,7 @@ public class LevelMap {
 
     /**
      * Gets the entity at the position in the visible grid
-     * 
+     *
      * @param pos the position relative to the visible grid
      * @return the entity at the position
     */
@@ -95,7 +95,7 @@ public class LevelMap {
 
     /**
      * Gets the entity at the position in the grid
-     * 
+     *
      * @param pos the position
      * @return the entity at the position
      */
@@ -136,7 +136,7 @@ public class LevelMap {
 
     /**
      * Finds all active entities on the grid
-     * 
+     *
      * @return A list of all active entity positions
      */
     public Position[] findActiveEntities() {
@@ -166,7 +166,7 @@ public class LevelMap {
 
     /**
      * Finds a path from a position to the nearest instance of an entity
-     * 
+     *
      * @param start The start position
      * @param entity The entity to path to
      * @return The list of positions constituting the path
@@ -219,35 +219,14 @@ public class LevelMap {
                 }
             }
         }
-        
+
         return path.toArray(new Position[path.size()]);
-    }
-
-    /**
-     * Attempt to add visit to toVisit
-     * Do nothing if not possible
-     * 
-     * @param visit the visit to attempt to add
-     * @param entity the entity that is being searched for
-     * @param visited the list of already made visits
-     * @param toVisit the list of visits to make
-     */
-    private void tryAddToVisit(Visit visit, Entity entity,
-        ArrayList<Visit> visited, ArrayList<Visit> toVisit) {
-
-        if (!visited.contains(visit)
-            && isInbounds(visit.getTo())
-            && (isTraversable(visit.getTo())
-            || getEntityAt(visit.getTo()) == entity)) {
-
-            toVisit.add(visit);
-        }
     }
 
     /**
      * Find the first instance of an entity in the grid
      * Intended to be used on entities with only one instance
-     * 
+     *
      * @param entity the entity to search for
      * @return the position it was found at, or null if not found
      */
@@ -265,7 +244,7 @@ public class LevelMap {
     /**
      * Finds all instances of an entity in the grid
      * Intended to be used on entities with multiple instances
-     * 
+     *
      * @param entity the entity to search for
      * @return a list of locations it was found at
      */
@@ -280,19 +259,6 @@ public class LevelMap {
             }
         }
         return positions.toArray(new Position[positions.size()]);
-    }
-
-    /**
-     * Checks if a position is inbounds
-     * 
-     * @param pos the position to check
-     * @return true if inbounds, false if not
-     */
-    private boolean isInbounds(Position pos) {
-        return pos.getX() > 0
-            && pos.getY() > 0
-            && pos.getX() < width
-            && pos.getY() < height;
     }
 
     /**
@@ -313,7 +279,7 @@ public class LevelMap {
 
     /**
      * removes all instances of an entity on the grid
-     * 
+     *
      * @param entity the entity to clear from the grid
      */
     public void clearEntity(Entity entity) {
@@ -329,7 +295,7 @@ public class LevelMap {
     /**
      * Clears the grid of and places an entity
      * effectively moving it
-     * 
+     *
      * @param entity the entity to move
      * @param x The column to place the entity in
      * @param y The row to place the entity in
@@ -341,12 +307,12 @@ public class LevelMap {
 
     /**
      * Makes an entity grow to a random adjacent position on the map
-     * 
+     *
      * @param entity the entity to make grow
      */
     public void growEntity(Entity entity) {
         Position[] entityPositions = findEntities(entity);
-        
+
         HashSet<Position> growthPositions = new HashSet<>();
         for (Position pos : entityPositions) {
             Position[] newPositions = {
@@ -355,11 +321,11 @@ public class LevelMap {
                 new Position(pos.getX(), pos.getY() + 1),
                 new Position(pos.getX(), pos.getY() - 1)
             };
-            
+
             for (Position newPos : newPositions) {
                 if (isInbounds(newPos)
                     && getEntityAt(newPos) == null) {
-                    
+
                     growthPositions.add(newPos);
                 }
             }
@@ -369,11 +335,45 @@ public class LevelMap {
         r.setSeed(entity.getType().hashCode()
             * growthPositions.size()
             * entityPositions.length);
-        
+
         Position growthPosition = growthPositions.toArray(
             new Position[growthPositions.size()])
             [r.nextInt(growthPositions.size())];
 
         positionEntity(entity, growthPosition);
+    }
+
+    /**
+     * Attempt to add visit to toVisit
+     * Do nothing if not possible
+     *
+     * @param visit the visit to attempt to add
+     * @param entity the entity that is being searched for
+     * @param visited the list of already made visits
+     * @param toVisit the list of visits to make
+     */
+    private void tryAddToVisit(Visit visit, Entity entity,
+        ArrayList<Visit> visited, ArrayList<Visit> toVisit) {
+
+        if (!visited.contains(visit)
+            && isInbounds(visit.getTo())
+            && (isTraversable(visit.getTo())
+            || getEntityAt(visit.getTo()) == entity)) {
+
+            toVisit.add(visit);
+        }
+    }
+
+    /**
+     * Checks if a position is inbounds
+     *
+     * @param pos the position to check
+     * @return true if inbounds, false if not
+     */
+    private boolean isInbounds(Position pos) {
+        return pos.getX() > 0
+            && pos.getY() > 0
+            && pos.getX() < width
+            && pos.getY() < height;
     }
 }

@@ -80,7 +80,7 @@ public class MainMenuController {
     /**
      * Updates selected player when player list clicked
      */
-    @FXML 
+    @FXML
     public void playerListClicked() {
         selectPlayerFromList();
     }
@@ -129,7 +129,8 @@ public class MainMenuController {
             currentPlayer.recordAttempt("Level 1");
             saveProfiles();
 
-            messageLabel.setText("Starting Level 1 for " + currentPlayer.getPlayerName());
+            messageLabel.setText("Starting Level 1 for "
+                + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
             Main.mainStage.setScene(new Scene(hud, 1000, 800));
         } catch (Exception e) {
@@ -158,7 +159,8 @@ public class MainMenuController {
             currentPlayer.recordAttempt("Level 2");
             saveProfiles();
 
-            messageLabel.setText("Starting Level 2 for " + currentPlayer.getPlayerName());
+            messageLabel.setText("Starting Level 2 for "
+                + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
             Main.mainStage.setScene(new Scene(hud, 1000, 800));
         } catch (Exception e) {
@@ -197,10 +199,28 @@ public class MainMenuController {
 
             GameHUD hud = new GameHUD(level, currentPlayer);
             Main.mainStage.setScene(new Scene(hud, 1000, 800));
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             messageLabel.setText("Error: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Saves profiles to file
+     */
+    public static void saveProfiles() {
+        try {
+            java.io.PrintWriter out = new java.io.PrintWriter("profiles.txt");
+            for (PlayerProfile p : allProfiles) {
+                out.println(p.getPlayerName() + ","
+                    + p.isLevelUnlocked("Level 2") + ","
+                    + p.getAttempts("Level 1") + ","
+                    + p.getAttempts("Level 2"));
+            }
+            out.close();
+        } catch (Exception e) {
+            System.out.println("Could not save profiles.");
         }
     }
 
@@ -229,22 +249,6 @@ public class MainMenuController {
         } else {
             level2Btn.setDisable(true);
             level2Btn.setText("Play Level 2 (Locked)");
-        }
-    }
-
-    /**
-     * Saves profiles to file
-     */
-    public static void saveProfiles() {
-        try {
-            java.io.PrintWriter out = new java.io.PrintWriter("profiles.txt");
-            for (PlayerProfile p : allProfiles) {
-                out.println(p.getPlayerName() + "," + p.isLevelUnlocked("Level 2") + ","
-                    + p.getAttempts("Level 1") + "," + p.getAttempts("Level 2"));
-            }
-            out.close();
-        } catch (Exception e) {
-            System.out.println("Could not save profiles.");
         }
     }
 

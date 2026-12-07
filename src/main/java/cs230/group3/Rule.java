@@ -3,7 +3,7 @@ import java.util.HashMap;
 
 /**
  * Class representing a rule
- * 
+ *
  * @author Othman Al Delemy, Toby Newton
  */
 public class Rule {
@@ -29,16 +29,16 @@ public class Rule {
         this.winCondition = winCondition;
     }
 
-	/**
-	 * Getter for results
-	 * 
-	 * @return the rules results
-	 */
-	public RuleResult[] getResults() {
-		return results;
-	}
-	
-	/**
+    /**
+     * Getter for results
+     *
+     * @return the rules results
+     */
+    public RuleResult[] getResults() {
+        return results;
+    }
+
+    /**
      * Getter for triggerEntityType
      *
      * @return The trigger entity type
@@ -58,7 +58,7 @@ public class Rule {
 
     /**
      * checks if the rules activation requirements are met
-     * 
+     *
      * @param entities the entities in the level
      * @return true if conditions are met
      */

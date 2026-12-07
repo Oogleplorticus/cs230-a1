@@ -2,7 +2,7 @@ package cs230.group3;
 
 /**
  * Abstract class representing a rule member
- * 
+ *
  * @author Toby Newton
  */
 public abstract class RuleMember {

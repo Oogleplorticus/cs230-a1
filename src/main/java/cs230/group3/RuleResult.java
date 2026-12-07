@@ -4,7 +4,7 @@ import java.util.HashMap;
 
 /**
  * Class representing a rule result
- * 
+ *
  * @author Toby Newton
  */
 public final class RuleResult extends RuleMember {
@@ -23,7 +23,7 @@ public final class RuleResult extends RuleMember {
 
     /**
      * Creates a rule result from an entity type, level and result type
-     * 
+     *
      * @param entityType
      * @param ruleLevel
      * @param type
@@ -44,7 +44,7 @@ public final class RuleResult extends RuleMember {
     /**
      * Creates a rule result from and entity type, a destination entity type
      * uses the result type of MOVE_ENTITY
-     * 
+     *
      * @param entityType the entity to move
      * @param moveTo the destination entity
      */
@@ -56,7 +56,7 @@ public final class RuleResult extends RuleMember {
 
     /**
      * Getter for entitytype
-     * 
+     *
      * @return the result's applied to entity type
      */
     public String getEntityType() {
@@ -65,7 +65,7 @@ public final class RuleResult extends RuleMember {
 
     /**
      * Getter for type
-     * 
+     *
      * @return the result type
      */
     public RRType getType() {
@@ -74,7 +74,7 @@ public final class RuleResult extends RuleMember {
 
     /**
      * Getter for moveTod
-     * 
+     *
      * @return the move destination of the rule
      */
     public String getMoveTo() {
@@ -83,7 +83,7 @@ public final class RuleResult extends RuleMember {
 
     /**
      * Applies a non move rule result
-     * 
+     *
      * @param entities the entities to apply to
      * @param map the map to apply to
      * @throws IllegalArgumentException

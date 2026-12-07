@@ -11,7 +11,7 @@ import javafx.scene.image.Image;
 
 /**
  * Class for loading levels
- * 
+ *
  * @author Toby Newton
  */
 public final class LevelLoader {
@@ -39,7 +39,7 @@ public final class LevelLoader {
 
     /**
      * Loads a level from a file path
-     * 
+     *
      * @param filePath the path to load the level from
      * @return the loaded level
      * @throws FileNotFoundException
@@ -71,7 +71,7 @@ public final class LevelLoader {
 
     /**
      * Parses the entities section of a file
-     * 
+     *
      * @param levelScanner the file scanner, at the entities section
      * @throws IllegalLevelFormatException
      * @throws FileNotFoundException
@@ -118,7 +118,7 @@ public final class LevelLoader {
             // create new entity
             Entity entity = new Entity(
                 splitLine[0], loadSpriteList(spritePaths), grows);
-            
+
             entities.put(splitLine[0], entity);
             entityShorthands.put(splitLine[1], entity);
         }
@@ -132,7 +132,7 @@ public final class LevelLoader {
     /**
      * Takes a list of sprite paths
      * and loads the related sprites
-     * 
+     *
      * @param spriteList the list of sprite paths
      * @return the list of loaded sprites
      * @throws FileNotFoundException
@@ -150,7 +150,7 @@ public final class LevelLoader {
 
     /**
      * Parses the layout section of a file
-     * 
+     *
      * @param levelScanner the file scanner, at the layout section
      * @throws IllegalLevelFormatException
      */
@@ -203,7 +203,7 @@ public final class LevelLoader {
 
     /**
      * Parses the rules section of the file
-     * 
+     *
      * @param levelScanner the file scanner, at the rules section label
      * @throws IllegalLevelFormatException
      */
@@ -220,7 +220,7 @@ public final class LevelLoader {
         String currentLine = "";
         while (levelScanner.hasNextLine()
             && !isSectionLabel(currentLine = levelScanner.nextLine().trim())) {
-            
+
             try {
                 rulesList.add(parseRule(currentLine));
             } catch (NumberFormatException e) {
@@ -236,7 +236,7 @@ public final class LevelLoader {
 
     /**
      * Parses one rule from the file
-     * 
+     *
      * @param ruleString the rule as a string
      * @return the parsed rule
      * @throws IllegalLevelFormatException
@@ -262,7 +262,11 @@ public final class LevelLoader {
         String[] strRequirements = ruleSections[1].trim().split("\\s+");
         String[] strResults = ruleSections[2].trim().split("\\s+");
 
-        // validate requirements/results section
+        // validate
+        if (!entities.containsKey(triggerEntity)) {
+            throw new IllegalLevelFormatException(
+                "Rule trigger entity does not exist");
+        }
         if (strRequirements.length % 3 != 0) {
             throw new IllegalLevelFormatException(
                 "Malformed rule requirements section");
@@ -275,12 +279,18 @@ public final class LevelLoader {
         // parse requirements
         RuleRequirement[] requirements =
             new RuleRequirement[strRequirements.length / 3];
-        
+
         for (int i = 0; i < requirements.length; i++) {
             requirements[i] = new RuleRequirement(
                 strRequirements[i * 3],
                 Integer.parseInt(strRequirements[i * 3 + 2]),
                 stringToRequirementType(strRequirements[i * 3 + 1]));
+
+            // validate
+            if (!entities.containsKey(strRequirements[i * 3])) {
+                throw new IllegalLevelFormatException(
+                    "Rule requirement entity does not exist");
+            }
         }
 
         // parse results
@@ -290,24 +300,39 @@ public final class LevelLoader {
                 results[i] = new RuleResult(strResults[i * 3 + 1],
                     strResults[i * 3 + 2]);
 
+                // validate
+                if (!entities.containsKey(strResults[i * 3 + 1])) {
+                    throw new IllegalLevelFormatException(
+                        "Rule move entity does not exist");
+                }
+                if (!entities.containsKey(strResults[i * 3 + 2])) {
+                    throw new IllegalLevelFormatException(
+                        "Rule move destination entity does not exist");
+                }
                 if (entities.get(results[i].getEntityType()).getGrows()) {
                     throw new IllegalLevelFormatException(
-                        "Tried to move grwing entity");
+                        "Tried to move growing entity");
                 }
 
             } else {
                 results[i] = new RuleResult(strResults[i * 3],
                     Integer.parseInt(strResults[i * 3 + 2]),
                     stringToResultType(strResults[i * 3 + 1]));
+
+                // validate
+                if (!entities.containsKey(strResults[i * 3])) {
+                    throw new IllegalLevelFormatException(
+                        "Rule result entity does not exist");
+                }
             }
         }
-        
+
         return new Rule(triggerEntity, requirements, results, winCondition);
     }
 
     /**
      * Converts a string to a rule requirement type
-     * 
+     *
      * @param s the string to convert
      * @return the rule requirement type
      * @throws IllegalLevelFormatException
@@ -323,7 +348,7 @@ public final class LevelLoader {
 
             case ">":
                 return RuleRequirement.RRType.ENTITY_GREATER_THAN_LEVEL;
-        
+
             default:
                 throw new IllegalLevelFormatException(
                     "Invalid rule requirement type");
@@ -332,7 +357,7 @@ public final class LevelLoader {
 
     /**
      * Converts a string to a rule result type
-     * 
+     *
      * @param s the string to convert
      * @return the rule result type
      * @throws IllegalLevelFormatException
@@ -348,7 +373,7 @@ public final class LevelLoader {
 
             case "-":
                 return RuleResult.RRType.SUB_LEVEL;
-        
+
             default:
                 throw new IllegalLevelFormatException(
                     "Invalid rule result type");
@@ -357,7 +382,7 @@ public final class LevelLoader {
 
     /**
      * Checks if a given string is a section label
-     * 
+     *
      * @param s the string to check
      * @return true if the string is a section label
      */

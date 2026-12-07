@@ -17,7 +17,7 @@ public class Entity {
 
     /**
      * Creates an entity from a type, a sprite list and a grows flag
-     * 
+     *
      * @param type the entity type name
      * @param sprites the sprites the entity should use
      * @param grows whether the entity spreads on the map
@@ -40,7 +40,7 @@ public class Entity {
 
     /**
      * Getter for grows
-     * 
+     *
      * @return true when the entity would grow on the map when it levels up
      */
     public boolean getGrows() {
@@ -49,7 +49,7 @@ public class Entity {
 
     /**
      * Getter for growthLevel
-     * 
+     *
      * @return the growth level of the entity
      */
     public int getGrowthLevel() {
@@ -58,7 +58,7 @@ public class Entity {
 
     /**
      * Setter for growthLevel
-     * 
+     *
      * @param growthLevel the new growth level of the entity
      */
     public void setGrowthLevel(int growthLevel) {
@@ -67,7 +67,7 @@ public class Entity {
 
     /**
      * Getter for active
-     * 
+     *
      * @return true if the entity is active
      */
     public boolean isActive() {

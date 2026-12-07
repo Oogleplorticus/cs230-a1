@@ -18,17 +18,17 @@ public class PlayerProfile {
     private final List<String> unlockedLevels;
     private final HashMap<String, Integer> attemptCount;
 
-	/**
-	 * Creates a player profile with a name
-	 * @param name the name of the player
-	 */
+    /**
+     * Creates a player profile with a name
+     * @param name the name of the player
+     */
     public PlayerProfile(String name) {
         this.Name = name;
         unlockedLevels = new ArrayList<>();
         attemptCount = new HashMap<>();
     }
 
-	/**
+    /**
      * getter for playerName
      *
      * @return the players name
@@ -37,7 +37,7 @@ public class PlayerProfile {
         return Name;
     }
 
-	/**
+    /**
      * Sets a players number of attempts on a level
      * Used when loading saved profiles
      *

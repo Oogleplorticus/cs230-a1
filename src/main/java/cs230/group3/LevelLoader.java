@@ -14,6 +14,9 @@ public final class LevelLoader {
     private static final String LAYOUT_SECTION_LABEL = "LAYOUT:";
     private static final String RULES_SECTION_LABEL = "RULES:";
 
+    private static final String ENTITY_GROWS = "GROWS";
+    private static final String ENTITY_DOESNT_GROW = "NOGROW";
+
     private static final String LAYOUT_EMPTY_SPACE = "-";
 
     private static final String RULE_MOVE_STRING = "MOVE";
@@ -81,12 +84,22 @@ public final class LevelLoader {
                 throw new IllegalLevelFormatException(
                     "Attempted shorthand declaration of empty space value");
             }
+            if (!splitLine[2].equals(ENTITY_GROWS)
+                && !splitLine[2].equals(ENTITY_DOESNT_GROW)) {
 
-            String[] spritePaths = Arrays.copyOfRange(splitLine, 2, splitLine.length);
+                throw new IllegalLevelFormatException(
+                    "Entity must specify whether it grows or not");
+            }
+
+            boolean grows = splitLine[2].equals(ENTITY_GROWS);
+
+            String[] spritePaths =
+                Arrays.copyOfRange(splitLine, 3, splitLine.length);
 
             // create new entity
-            Entity entity = new Entity(splitLine[0],
-                loadSpriteList(spritePaths));
+            Entity entity = new Entity(
+                splitLine[0], loadSpriteList(spritePaths), grows);
+            
             entities.put(splitLine[0], entity);
             entityShorthands.put(splitLine[1], entity);
         }

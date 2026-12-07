@@ -84,7 +84,7 @@ public class Level {
             // convert to keyframes and add to list
             for (RuleResult result : appliedRule.getResults()) {
                 if (result.getType() != RuleResult.RRType.MOVE_ENTITY) {
-                    result.apply(entities);
+                    result.apply(entities, map);
                 } else {
                     if (!entities.containsKey(result.getEntityType())) {
                         throw new IllegalArgumentException(
@@ -182,7 +182,7 @@ public class Level {
             ArrayList<KeyFrame> keyframes = new ArrayList<>();
             keyframes.add(new KeyFrame(
                 lastKeyframeTime.add(UPGRADE_KEYFRAME_TIME), e -> {
-                result.apply(entities);
+                result.apply(entities, map);
                 hud.drawMap(map);
                 hud.updateStatusText();
             }));

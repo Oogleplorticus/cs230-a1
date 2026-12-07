@@ -26,4 +26,12 @@ public final class Position {
         return ((Position) obj).getX() == x
             && ((Position) obj).getY() == y;
     }
+
+    @Override
+    public int hashCode() {
+        int hash = 6967;
+        hash *= 421 * x;
+        hash *= 1439 * y;
+        return hash;
+    }
 }

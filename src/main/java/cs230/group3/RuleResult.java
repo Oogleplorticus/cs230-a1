@@ -42,7 +42,7 @@ public final class RuleResult extends RuleMember {
         return moveTo;
     }
 
-    public void apply(HashMap<String, Entity> entities)
+    public void apply(HashMap<String, Entity> entities, LevelMap map)
     throws IllegalArgumentException, IllegalStateException {
         if (!entities.containsKey(entityType)) {
             throw new IllegalArgumentException(
@@ -54,6 +54,9 @@ public final class RuleResult extends RuleMember {
         switch (type) {
             case ADD_LEVEL:
                 entity.setGrowthLevel(entity.getGrowthLevel() + ruleLevel);
+                if (entity.getGrows()) {
+                    map.growEntity(entity);
+                }
                 break;
 
             case SUB_LEVEL:
@@ -61,7 +64,11 @@ public final class RuleResult extends RuleMember {
                 break;
 
             case SET_LEVEL:
+                int oldLevel = entity.getGrowthLevel();
                 entity.setGrowthLevel(ruleLevel);
+                if (entity.getGrows() && oldLevel < ruleLevel) {
+                    map.growEntity(entity);
+                }
                 break;
 
             case MOVE_ENTITY:

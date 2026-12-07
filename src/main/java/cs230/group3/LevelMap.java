@@ -1,6 +1,8 @@
 package cs230.group3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Random;
 
 /**
  * Manages the grid of tiles that make up a level and keeps track of where
@@ -139,6 +141,19 @@ public class LevelMap {
         return null;
     }
 
+    public Position[] findEntities(Entity entity) {
+        ArrayList<Position> positions = new ArrayList<>();
+
+        for (int x = 0; x < grid.length; x++) {
+            for (int y = 0; y < grid[0].length; y++) {
+                if (grid[x][y] == entity) {
+                    positions.add(new Position(x, y));
+                }
+            }
+        }
+        return positions.toArray(new Position[positions.size()]);
+    }
+
     private boolean isInbounds(Position pos) {
         return pos.getX() > 0
             && pos.getY() > 0
@@ -184,5 +199,38 @@ public class LevelMap {
     public void moveEntity(Entity entity, Position pos) {
         clearEntity(entity);
         positionEntity(entity, pos);
+    }
+
+    public void growEntity(Entity entity) {
+        Position[] entityPositions = findEntities(entity);
+        
+        HashSet<Position> growthPositions = new HashSet<>();
+        for (Position pos : entityPositions) {
+            Position[] newPositions = {
+                new Position(pos.getX() + 1, pos.getY()),
+                new Position(pos.getX() - 1, pos.getY()),
+                new Position(pos.getX(), pos.getY() + 1),
+                new Position(pos.getX(), pos.getY() - 1)
+            };
+            
+            for (Position newPos : newPositions) {
+                if (isInbounds(newPos)
+                    && getEntityAt(newPos) == null) {
+                    
+                    growthPositions.add(newPos);
+                }
+            }
+        }
+
+        Random r = new Random();
+        r.setSeed(entity.getType().hashCode()
+            * growthPositions.size()
+            * entityPositions.length);
+        
+        Position growthPosition = growthPositions.toArray(
+            new Position[growthPositions.size()])
+            [r.nextInt(growthPositions.size())];
+
+        positionEntity(entity, growthPosition);
     }
 }

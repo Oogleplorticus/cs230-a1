@@ -1,9 +1,9 @@
 Level 2
-Food    F food1.png    food2.png     food3.png   food4.png
-Water   W water1.png   water2.png    water3.png
-Human   H human1.png   human2.png    human3.png
-Tree    T tree1.png    tree2.png     tree3.png
-Shelter S shelter1.png shelter2.png shelter3.png
+Food    F GROWS  food1.png    food2.png     food3.png   food4.png
+Water   W GROWS  water1.png   water2.png    water3.png
+Human   H NOGROW human1.png   human2.png    human3.png
+Tree    T GROWS  tree1.png    tree2.png     tree3.png
+Shelter S GROWS  shelter1.png shelter2.png shelter3.png
 LAYOUT:
 10 10
 - - - - - - - - - -

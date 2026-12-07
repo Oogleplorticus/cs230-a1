@@ -13,10 +13,12 @@ public class Entity {
     private String type;
     private Image[] sprites;
     private int growthLevel;
+    private boolean grows;
 
-    public Entity(String type, Image[] sprites) {
+    public Entity(String type, Image[] sprites, boolean grows) {
         this.type = type;
         this.sprites = sprites;
+        this.grows = grows;
         this.growthLevel = DEFAULT_GROWTH_LEVEL;
     }
 
@@ -27,6 +29,10 @@ public class Entity {
      */
     public String getType() {
         return type;
+    }
+
+    public boolean getGrows() {
+        return grows;
     }
 
     /**

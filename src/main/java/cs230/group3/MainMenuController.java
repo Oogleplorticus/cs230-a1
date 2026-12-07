@@ -117,7 +117,7 @@ public class MainMenuController {
 
             messageLabel.setText("Starting Level 1 for " + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
-            Main.mainStage.setScene(new Scene(hud, 900, 600));
+            Main.mainStage.setScene(new Scene(hud, 1000, 800));
         } catch (Exception e) {
             e.printStackTrace();
             messageLabel.setText("Error: " + e.getMessage());
@@ -145,7 +145,7 @@ public class MainMenuController {
 
             messageLabel.setText("Starting Level 2 for " + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
-            Main.mainStage.setScene(new Scene(hud, 900, 600));
+            Main.mainStage.setScene(new Scene(hud, 1000, 800));
         } catch (Exception e) {
             e.printStackTrace();
             messageLabel.setText("Error: " + e.getMessage());
@@ -178,7 +178,7 @@ public class MainMenuController {
             }
 
             GameHUD hud = new GameHUD(level, currentPlayer);
-            Main.mainStage.setScene(new Scene(hud, 900, 600));
+            Main.mainStage.setScene(new Scene(hud, 1000, 800));
             
         } catch (Exception e) {
             e.printStackTrace();

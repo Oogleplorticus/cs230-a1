@@ -6,7 +6,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Scanner;
 
 /**
  * Controls the buttons and text fields on the Main Menu screen.
@@ -57,7 +60,7 @@ public class MainMenuController {
 
         // Create new profile and unlock Level 1 by default
         PlayerProfile newPlayer = new PlayerProfile(enteredName);
-        newPlayer.unlockLevel("Map 1");
+        newPlayer.unlockLevel("Level 1");
         allProfiles.add(newPlayer);
 
         // Add name to the screen list and select it
@@ -110,9 +113,9 @@ public class MainMenuController {
         try {
             LevelLoader loader = new LevelLoader();
             Level level = loader.loadLevel("level1.txt");
-            currentPlayer.recordAttempt("Map 1");
+            currentPlayer.recordAttempt("Level 1");
 
-            messageLabel.setText("Starting Map 1 for " + currentPlayer.getPlayerName());
+            messageLabel.setText("Starting Level 1 for " + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
             Main.mainStage.setScene(new Scene(hud, 900, 600));
         } catch (Exception e) {
@@ -131,16 +134,16 @@ public class MainMenuController {
             messageLabel.setText("Pick or create a player first!");
             return;
         }
-        if (!currentPlayer.isLevelUnlocked("Map 2")) {
-            messageLabel.setText("Complete Map 1 first to unlock Map 2!");
+        if (!currentPlayer.isLevelUnlocked("Level 2")) {
+            messageLabel.setText("Complete Level 1 first to unlock Level 2!");
             return;
         }
         try {
             LevelLoader loader = new LevelLoader();
             Level level = loader.loadLevel("level2.txt");
-            currentPlayer.recordAttempt("Map 2");
+            currentPlayer.recordAttempt("Level 2");
 
-            messageLabel.setText("Starting Map 2 for " + currentPlayer.getPlayerName());
+            messageLabel.setText("Starting Level 2 for " + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
             Main.mainStage.setScene(new Scene(hud, 900, 600));
         } catch (Exception e) {
@@ -154,8 +157,33 @@ public class MainMenuController {
      */
     @FXML
     public void loadGameClicked() {
-        // TODO: Connect to save file loader
-        messageLabel.setText("Load game clicked!");
+        selectPlayerFromList();
+        if (currentPlayer == null) {
+            messageLabel.setText("Pick or create a player first!");
+            return;
+        }
+
+        try {
+            File saveFile = new File(Level.SAVE_PATH);
+            Scanner saveScanner = new Scanner(saveFile);
+            String[] save = saveScanner.nextLine().trim().split("\\s+");
+            saveScanner.close();
+
+            LevelLoader LL = new LevelLoader();
+            Level level = LL.loadLevel(save[0]);
+            currentPlayer.recordAttempt(level.getName());
+
+            for (int i = 1; i < save.length; i++) {
+                level.activateEntityInstant(save[i]);
+            }
+
+            GameHUD hud = new GameHUD(level, currentPlayer);
+            Main.mainStage.setScene(new Scene(hud, 900, 600));
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            messageLabel.setText("Error: " + e.getMessage());
+        }
     }
 
     /**
@@ -177,7 +205,7 @@ public class MainMenuController {
      * Enables or disables the Level 2 button based on the current player's progress.
      */
     private void checkLevel2Unlock() {
-        if (currentPlayer != null && currentPlayer.isLevelUnlocked("Map 2")) {
+        if (currentPlayer != null && currentPlayer.isLevelUnlocked("Level 2")) {
             level2Btn.setDisable(false);
             level2Btn.setText("Play Level 2");
         } else {
@@ -190,7 +218,7 @@ public class MainMenuController {
         try {
             java.io.PrintWriter out = new java.io.PrintWriter("profiles.txt");
             for (PlayerProfile p : allProfiles) {
-                out.println(p.getPlayerName() + "," + p.isLevelUnlocked("Map 2"));
+                out.println(p.getPlayerName() + "," + p.isLevelUnlocked("Level 2"));
             }
             out.close();
         } catch (Exception e) {
@@ -209,9 +237,9 @@ public class MainMenuController {
             while (in.hasNextLine()) {
                 String[] data = in.nextLine().split(",");
                 PlayerProfile p = new PlayerProfile(data[0]);
-                p.unlockLevel("Map 1");
+                p.unlockLevel("Level 1");
                 if (data[1].equals("true")) {
-                    p.unlockLevel("Map 2");
+                    p.unlockLevel("Level 2");
                 }
                 allProfiles.add(p);
                 playerList.getItems().add(p.getPlayerName());

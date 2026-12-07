@@ -46,6 +46,7 @@ public class GameHUD extends BorderPane {
     }
 
     private Label statusText = new Label("Click an entity to start");
+    private Button saveButton = null;
 
     /**
      * The width and height of one placeholder map tile in pixels.
@@ -132,10 +133,14 @@ public class GameHUD extends BorderPane {
             button.setPrefWidth(110);
             button.setMinHeight(45);
 
+            if (level.getActivatedEntities().contains(entityName)) {
+                button.setDisable(true);
+            }
+
             buttons.add(button);
         }
         for (Button button : buttons) {
-            configureButton(buttons, button);
+            configEntityButton(buttons, button);
         }
         for (Button button : buttons) {
             row.getChildren().add(button);
@@ -144,7 +149,7 @@ public class GameHUD extends BorderPane {
         return row;
     }
 
-    private void configureButton(ArrayList<Button> buttons, Button button) {
+    private void configEntityButton(ArrayList<Button> buttons, Button button) {
         String entityName = button.getText();
 
         button.setOnAction(e -> {
@@ -156,6 +161,7 @@ public class GameHUD extends BorderPane {
                     button2.setDisable(true);
                 }
             }
+            saveButton.setDisable(true);
 
             ArrayList<KeyFrame> keyFrames =
                 level.activateEntity(this, entityName);
@@ -166,12 +172,14 @@ public class GameHUD extends BorderPane {
                 for (Button button2 : activeButtons) {
                     button2.setDisable(false);
                 }
+                saveButton.setDisable(false);
             }));
 
             Timeline resultTimeline = new Timeline(
                 keyFrames.toArray(new KeyFrame[keyFrames.size()]));
 
             drawMap(level.getMap());
+            updateStatusText();
             resultTimeline.playFromStart();
         });
     }
@@ -184,9 +192,9 @@ public class GameHUD extends BorderPane {
         statusText.setText(text);
 
         if (level.isWon()) {
-            player.unlockLevel("Map 2");
+            player.unlockLevel("Level 2");
             MainMenuController.saveProfiles();
-            statusText.setText("You Win! Map 2 Unlocked!");
+            statusText.setText("You Win! Level 2 Unlocked!");
         }
     }
 
@@ -212,8 +220,12 @@ public class GameHUD extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Button saveButton = new Button("Save Game");
+        saveButton = new Button("Save Game");
         Button quitButton = new Button("Quit Game");
+
+        saveButton.setOnAction(e -> {
+            level.saveToFile();
+        });
 
         quitButton.setOnAction(e -> {
             try {

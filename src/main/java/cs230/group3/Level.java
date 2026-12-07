@@ -35,6 +35,10 @@ public class Level {
         return won;
     }
 
+    public ArrayList<String> getActivatedEntities() {
+        return activatedEntities;
+    }
+
     public String getName() {
         return name;
     }
@@ -45,6 +49,64 @@ public class Level {
 
     public HashMap<String, Entity> getEntities() {
         return this.entities;
+    }
+
+    public void activateEntityInstant(String entityName)
+    throws IllegalArgumentException, IllegalStateException {
+        if (!this.entities.containsKey(entityName)) {
+            throw new IllegalArgumentException(
+                String.format("Entity \"%s\" does not exist", entityName));
+        }
+        if (this.entities.get(entityName).isActive()) {
+            throw new IllegalStateException(
+                "Activated entity is already active");
+        }
+
+        entities.get(entityName).setGrowthLevel(1);
+        activatedEntities.add(entityName);
+
+        // find the first rule with met requirements
+        Rule appliedRule = null;
+        for (int i = 0; i < rules.length; i++) {
+            if (appliedRule == null
+                && rules[i].getTriggerEntityType().equals(entityName)
+                && rules[i].requirementsMet(entities)) {
+                
+                appliedRule = rules[i];
+            }
+        }
+
+        if (appliedRule != null) {
+            if (appliedRule.isWinCondition()) {
+                this.won = true;
+            }
+
+            // convert to keyframes and add to list
+            for (RuleResult result : appliedRule.getResults()) {
+                if (result.getType() != RuleResult.RRType.MOVE_ENTITY) {
+                    result.apply(entities);
+                } else {
+                    if (!entities.containsKey(result.getEntityType())) {
+                        throw new IllegalArgumentException(
+                            "Entities does not contain result entity");
+                    }
+                    if (!entities.containsKey(result.getMoveTo())) {
+                        throw new IllegalArgumentException(
+                            "Entities does not contain move to entity");
+                    }
+
+                    Position startPosition = map.findEntity(
+                        entities.get(result.getEntityType()));
+                    
+                    Position[] path = map.pathToEntity(
+                        startPosition, entities.get(result.getMoveTo()));
+                    
+                    if (path.length > 0) {
+                        map.moveEntity(entities.get(result.getEntityType()), path[path.length - 1]);
+                    }
+                }
+            }
+        }
     }
 
     public ArrayList<KeyFrame> activateEntity(GameHUD hud, String entityName)
@@ -147,8 +209,7 @@ public class Level {
             ArrayList<KeyFrame> keyframes = new ArrayList<>();
             for (Position pos : path) {
                 lastKeyframeTime = lastKeyframeTime.add(PATH_KEYFRAME_TIME);
-                keyframes.add(new KeyFrame(
-                    lastKeyframeTime, e -> {
+                keyframes.add(new KeyFrame(lastKeyframeTime, e -> {
                     map.moveEntity(entities.get(result.getEntityType()), pos);
                     hud.drawMap(map);
                     hud.updateStatusText();
@@ -177,6 +238,5 @@ public class Level {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        
     }
 }

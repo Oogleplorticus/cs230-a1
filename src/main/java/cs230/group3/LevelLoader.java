@@ -290,6 +290,11 @@ public final class LevelLoader {
                 results[i] = new RuleResult(strResults[i * 3 + 1],
                     strResults[i * 3 + 2]);
 
+                if (entities.get(results[i].getEntityType()).getGrows()) {
+                    throw new IllegalLevelFormatException(
+                        "Tried to move grwing entity");
+                }
+
             } else {
                 results[i] = new RuleResult(strResults[i * 3],
                     Integer.parseInt(strResults[i * 3 + 2]),

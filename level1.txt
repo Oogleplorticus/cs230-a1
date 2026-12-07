@@ -5,17 +5,15 @@ Human   H NOGROW human1.png   human2.png    human3.png
 Tree    T NOGROW tree1.png    tree2.png     tree3.png
 Shelter S NOGROW shelter1.png shelter2.png shelter3.png
 LAYOUT:
-10 10
-- - - - - - - - - -
-- S - - - - - - T -
-- - - - - - - - - -
-- - - - - - - - - -
-- - - H - - - - - -
-- - - - - - - W - -
-- - - - - - - - - -
-- F - - - - - - - -
-- - - - - - - - - -
-- - - - - - - - - -
+8 8
+- - - - - - - -
+- S - - - - - -
+- - - - - T - -
+- - - - - - - -
+- - - H - - - -
+- - - - - - - W
+- - - - - - - -
+- F - - - - - -
 RULES:
 Water    : Food = 1                              : Food = 2
 Human    : Water = 1 Food = 2                    : MOVE Human Water Water = 2 MOVE Human Food Food = 3 Human = 2

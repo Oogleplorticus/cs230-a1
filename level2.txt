@@ -5,17 +5,13 @@ Human   H NOGROW human1.png   human2.png    human3.png
 Tree    T GROWS  tree1.png    tree2.png     tree3.png
 Shelter S GROWS  shelter1.png shelter2.png shelter3.png
 LAYOUT:
-10 10
-- - - - - - - - - -
-- W - - - - - - - -
-- - - - - - - - T -
-- - - - - - - - - -
-- - - - - H - - - -
-- - - - - - - - - -
-- - - - - - - S - -
-- - F - - - - - - -
-- - - - - - - - - -
-- - - - - - - - - -
+6 6
+- - - - - -
+- W - - - -
+- - - - T -
+- - F - - -
+- - S - - H
+- - - - - -
 RULES:
 Tree     : Water = 1                                   : Water = 2 Tree = 2
 Human    : Water = 2 Tree = 2                          : MOVE Human Water Water = 3 MOVE Human Tree Human = 2

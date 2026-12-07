@@ -42,8 +42,7 @@ public final class LevelLoader {
      *
      * @param filePath the path to load the level from
      * @return the loaded level
-     * @throws FileNotFoundException
-     * @throws IllegalLevelFormatException
+     * @throws FileNotFoundException if the level filepath is not found
      */
     public static Level loadLevel(String filePath)
     throws FileNotFoundException, IllegalLevelFormatException {

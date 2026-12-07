@@ -12,8 +12,17 @@ public final class RuleRequirement extends RuleMember {
      * Enum of the requirement types
      */
     public enum RRType {
+        /**
+         * Checks if the entity level is greater than the requirement level
+         */
         ENTITY_GREATER_THAN_LEVEL,
+        /**
+         * Checks if the entity level is less than the requirement level
+         */
         ENTITY_LESS_THAN_LEVEL,
+        /**
+         * Checks if the entity level is equal to the requirement level
+         */
         ENTITY_EQUAL_TO_LEVEL;
     }
 
@@ -36,7 +45,6 @@ public final class RuleRequirement extends RuleMember {
      *
      * @param entities the entities in the level
      * @return true if the requirement is fulfilled, false if not
-     * @throws IllegalArgumentException
      */
     public boolean isFulfilled(HashMap<String, Entity> entities)
     throws IllegalArgumentException {

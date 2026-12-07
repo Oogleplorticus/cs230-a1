@@ -155,8 +155,7 @@ public class LevelMap {
     /**
      * checks if the tile at a given position can be travelled to.
      *
-     * @param x column of the tile
-     * @param y row of the tile
+     * @param pos position of the tile
      * @return true if tile is on the grid and isn't blocked otherwise false
      */
     public boolean isTraversable(Position pos) {
@@ -265,8 +264,7 @@ public class LevelMap {
      * Places an entity within the grid
      *
      * @param entity The entity to place
-     * @param x The column to place the entity in
-     * @param y The row to place the entity in
+     * @param pos The position to place the entity
      */
     public void positionEntity(Entity entity, Position pos)
     throws IllegalArgumentException {
@@ -297,8 +295,7 @@ public class LevelMap {
      * effectively moving it
      *
      * @param entity the entity to move
-     * @param x The column to place the entity in
-     * @param y The row to place the entity in
+     * @param pos The position to move the entity to
      */
     public void moveEntity(Entity entity, Position pos) {
         clearEntity(entity);

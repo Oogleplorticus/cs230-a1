@@ -34,6 +34,11 @@ public class MainMenuController {
     private PlayerProfile currentPlayer = null;
 
     /**
+     * Creates a main menu controller
+     */
+    public MainMenuController() {}
+
+    /**
      * FXML initialisation function
      */
     @FXML

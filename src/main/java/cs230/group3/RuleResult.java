@@ -12,9 +12,21 @@ public final class RuleResult extends RuleMember {
      * Enum of the result types
      */
     public enum RRType {
+        /**
+         * Adds the level to the entity
+         */
         ADD_LEVEL,
+        /**
+         * Subtracts the level from the entity
+         */
         SUB_LEVEL,
+        /**
+         * Sets the entity to the level
+         */
         SET_LEVEL,
+        /**
+         * Moves the entity to the destination entity
+         */
         MOVE_ENTITY;
     }
 
@@ -24,10 +36,9 @@ public final class RuleResult extends RuleMember {
     /**
      * Creates a rule result from an entity type, level and result type
      *
-     * @param entityType
-     * @param ruleLevel
-     * @param type
-     * @throws IllegalArgumentException
+     * @param entityType the entity type the result is applied to
+     * @param ruleLevel the level value applied
+     * @param type the result type
      */
     public RuleResult(String entityType, int ruleLevel, RRType type)
     throws IllegalArgumentException {
@@ -86,8 +97,6 @@ public final class RuleResult extends RuleMember {
      *
      * @param entities the entities to apply to
      * @param map the map to apply to
-     * @throws IllegalArgumentException
-     * @throws IllegalStateException
      */
     public void apply(HashMap<String, Entity> entities, LevelMap map)
     throws IllegalArgumentException, IllegalStateException {

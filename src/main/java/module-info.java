@@ -1,3 +1,6 @@
+/**
+ * Game module
+ */
 module cs230.group3 {
     requires transitive javafx.graphics;
     requires javafx.controls;

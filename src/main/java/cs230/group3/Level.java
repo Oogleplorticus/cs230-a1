@@ -13,6 +13,9 @@ import javafx.util.Duration;
  * @author Toby Newton
  */
 public class Level {
+    /**
+     * The save path of the saved game file
+     */
     public static final String SAVE_PATH = "saved_game.txt";
 
     private static final Duration UPGRADE_KEYFRAME_TIME = Duration.millis(500);
@@ -98,8 +101,6 @@ public class Level {
      * Instantly activates the given entity
      *
      * @param entityName the entity to activate
-     * @throws IllegalArgumentException
-     * @throws IllegalStateException
      */
     public void activateEntityInstant(String entityName)
     throws IllegalArgumentException, IllegalStateException {
@@ -126,8 +127,6 @@ public class Level {
      * @param hud the GameHud associated with the level
      * @param entityName the name of the entity to activate
      * @return a list of keyframes that will apply the effects of adding the entity
-     * @throws IllegalArgumentException
-     * @throws IllegalStateException
      */
     public ArrayList<KeyFrame> activateEntity(GameHUD hud, String entityName)
     throws IllegalArgumentException, IllegalStateException {

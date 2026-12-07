@@ -15,7 +15,16 @@ LAYOUT:
 - - - - - - - -
 - - - - - - - -
 RULES:
-Water    : Food = 1                              : Food = 2
+Food     : Water > 0 Human > 0                   : Food = 2 MOVE Human Food Human + 1 MOVE Human Water Water + 1
+Food     : Water > 0                             : Food = 2
+Water    : Food > 0 Human > 0                    : Food + 1 MOVE Human Water Water = 2 MOVE Human Food Food + 1
+Water    : Food > 0                              : Food + 1
+Water    : Human > 0                             : MOVE Human Water Water = 2
 Human    : Water = 1 Food = 2                    : MOVE Human Water Water = 2 MOVE Human Food Food = 3 Human = 2
+Human    : Tree > 0 Shelter > 0                  : MOVE Human Tree Tree + 1 MOVE Human Shelter Shelter + 1
+Human    : Tree > 0                              : MOVE Human Tree Tree + 1 Human + 1
 Tree     : Water = 2 Food = 3 Human = 2          : MOVE Human Tree Tree = 2 MOVE Human Food Food = 4 MOVE Human Water Water = 3
+Tree     : Human > 0 Shelter > 0                 : MOVE Human Tree Tree = 2 MOVE Human Shelter Shelter + 1
+Tree     : Human > 0                             : MOVE Human Tree Tree = 2
 $Shelter : Water = 3 Food = 4 Human = 2 Tree = 2 : MOVE Human Shelter Shelter = 2 MOVE Human Food Food = 3 Human = 3 MOVE Human Tree Tree = 3 MOVE Human Shelter Shelter = 3
+Shelter  : Human > 0 Tree > 0                    : MOVE Human Shelter Shelter = 2

@@ -1,5 +1,6 @@
 profiles.txt
 saved_game.txt
+leaderboard_*.txt
 
 # following file contents from https://github.com/github/gitignore/blob/main/Maven.gitignore
 

@@ -12,8 +12,8 @@ LAYOUT:
 - - - - - - - -
 - - - H - - - -
 - - - - - - - W
-- - - - - - - -
 - F - - - - - -
+- - - - - - - -
 RULES:
 Water    : Food = 1                              : Food = 2
 Human    : Water = 1 Food = 2                    : MOVE Human Water Water = 2 MOVE Human Food Food = 3 Human = 2

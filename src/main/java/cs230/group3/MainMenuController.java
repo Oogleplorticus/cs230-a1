@@ -73,6 +73,11 @@ public class MainMenuController {
         saveProfiles();
     }
 
+    @FXML 
+    public void playerListClicked() {
+        selectPlayerFromList();
+    }
+
     /**
      * Runs when the user clicks the "Delete Selected Profile" button.
      */

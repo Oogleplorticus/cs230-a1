@@ -17,7 +17,7 @@
     <Button text="Create Profile" onAction="#createButtonClicked" />
     <Button text="Delete Selected Profile" onAction="#deleteButtonClicked" />
 
-    <ListView fx:id="playerList" maxWidth="250.0" prefHeight="150.0" />
+    <ListView fx:id="playerList" maxWidth="250.0" prefHeight="150.0" onMouseClicked="#playerListClicked" />
 
     <Button text="Play Level 1" onAction="#playLevel1Clicked" />
     <Button fx:id="level2Btn" text="Play Level 2 (Locked)" onAction="#playLevel2Clicked" disable="true" />

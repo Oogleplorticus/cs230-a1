@@ -103,28 +103,9 @@ public class Level {
      */
     public void activateEntityInstant(String entityName)
     throws IllegalArgumentException, IllegalStateException {
-        if (!this.entities.containsKey(entityName)) {
-            throw new IllegalArgumentException(
-                String.format("Entity \"%s\" does not exist", entityName));
-        }
-        if (this.entities.get(entityName).isActive()) {
-            throw new IllegalStateException(
-                "Activated entity is already active");
-        }
-
-        entities.get(entityName).setGrowthLevel(1);
-        activatedEntities.add(entityName);
-
-        // find the first rule with met requirements
-        Rule appliedRule = null;
-        for (int i = 0; i < rules.length; i++) {
-            if (appliedRule == null
-                && rules[i].getTriggerEntityType().equals(entityName)
-                && rules[i].requirementsMet(entities)) {
-                
-                appliedRule = rules[i];
-            }
-        }
+        validateActivatedentity(entityName);
+        setEntityActive(entityName);
+        Rule appliedRule = findFirstValidRule(entityName);
 
         if (appliedRule != null) {
             if (appliedRule.isWinCondition()) {
@@ -171,29 +152,9 @@ public class Level {
      */
     public ArrayList<KeyFrame> activateEntity(GameHUD hud, String entityName)
     throws IllegalArgumentException, IllegalStateException {
-        if (!this.entities.containsKey(entityName)) {
-            throw new IllegalArgumentException(
-                String.format("Entity \"%s\" does not exist", entityName));
-        }
-        if (this.entities.get(entityName).isActive()) {
-            throw new IllegalStateException(
-                "Activated entity is already active");
-        }
-
-        // set the entity to be active
-        entities.get(entityName).setGrowthLevel(1);
-        activatedEntities.add(entityName);
-
-        // find the first rule with met requirements
-        Rule appliedRule = null;
-        for (int i = 0; i < rules.length; i++) {
-            if (appliedRule == null
-                && rules[i].getTriggerEntityType().equals(entityName)
-                && rules[i].requirementsMet(entities)) {
-                
-                appliedRule = rules[i];
-            }
-        }
+        validateActivatedentity(entityName);
+        setEntityActive(entityName);
+        Rule appliedRule = findFirstValidRule(entityName);
 
         // apply rule if one was found
         ArrayList<KeyFrame> keyframes = new ArrayList<>();
@@ -234,6 +195,52 @@ public class Level {
         }
 
         return keyframes;
+    }
+
+    /**
+     * Helper function for validating activated entities
+     * 
+     * @param entityName the activated entity
+     * @throws IllegalArgumentException
+     * @throws IllegalStateException
+     */
+    private void validateActivatedentity(String entityName)
+    throws IllegalArgumentException, IllegalStateException {
+        if (!this.entities.containsKey(entityName)) {
+            throw new IllegalArgumentException(
+                String.format("Entity \"%s\" does not exist", entityName));
+        }
+        if (this.entities.get(entityName).isActive()) {
+            throw new IllegalStateException(
+                "Activated entity is already active");
+        }
+    }
+
+    /**
+     * Sets an entity to be active
+     * 
+     * @param entityName the name of the entity to be activated
+     */
+    private void setEntityActive(String entityName) {
+        entities.get(entityName).setGrowthLevel(1);
+        activatedEntities.add(entityName);
+    }
+
+    /**
+     * Finds the first rule with met requirements
+     * 
+     * @param entityName the triggered entity
+     * @return the first rule found, or null if no rule had its requirements met
+     */
+    private Rule findFirstValidRule(String entityName) {
+        for (int i = 0; i < rules.length; i++) {
+            if (rules[i].getTriggerEntityType().equals(entityName)
+                && rules[i].requirementsMet(entities)) {
+                
+                return rules[i];
+            }
+        }
+        return null;
     }
 
     /**

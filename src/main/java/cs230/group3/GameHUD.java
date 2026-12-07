@@ -83,13 +83,12 @@ public class GameHUD extends BorderPane {
         return center;
     }
 
+    private Canvas canvas;
     /**
      * Builds the map area.
      *
      * @return The map area.
      */
-    private Canvas canvas;
-
     private Node buildMapArea() {
         int width = level.getMap().getWidth() * TILE_SIZE;
         int height = level.getMap().getHeight() * TILE_SIZE;

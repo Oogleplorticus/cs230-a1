@@ -1,4 +1,4 @@
-Test level
+Level 1
 Food    F food1.png    food2.png     food3.png   food4.png
 Water   W water1.png   water2.png    water3.png
 Human   H human1.png   human2.png    human3.png

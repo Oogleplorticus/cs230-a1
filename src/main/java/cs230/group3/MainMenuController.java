@@ -109,7 +109,7 @@ public class MainMenuController {
         }
         try {
             LevelLoader loader = new LevelLoader();
-            Level level = loader.loadLevel("test_level.txt");
+            Level level = loader.loadLevel("level1.txt");
             currentPlayer.recordAttempt("Map 1");
 
             messageLabel.setText("Starting Map 1 for " + currentPlayer.getPlayerName());
@@ -127,9 +127,25 @@ public class MainMenuController {
     @FXML
     public void playLevel2Clicked() {
         selectPlayerFromList();
-        if (currentPlayer != null && currentPlayer.isLevelUnlocked("Map 2")) {
-            // TODO: Open the game screen and load Map 2
+        if (currentPlayer == null) {
+            messageLabel.setText("Pick or create a player first!");
+            return;
+        }
+        if (!currentPlayer.isLevelUnlocked("Map 2")) {
+            messageLabel.setText("Complete Map 1 first to unlock Map 2!");
+            return;
+        }
+        try {
+            LevelLoader loader = new LevelLoader();
+            Level level = loader.loadLevel("level2.txt");
+            currentPlayer.recordAttempt("Map 2");
+
             messageLabel.setText("Starting Map 2 for " + currentPlayer.getPlayerName());
+            GameHUD hud = new GameHUD(level, currentPlayer);
+            Main.mainStage.setScene(new Scene(hud, 900, 600));
+        } catch (Exception e) {
+            e.printStackTrace();
+            messageLabel.setText("Error: " + e.getMessage());
         }
     }
 

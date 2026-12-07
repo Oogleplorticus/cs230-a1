@@ -1,0 +1,23 @@
+Level 2
+Food    F food1.png    food2.png     food3.png   food4.png
+Water   W water1.png   water2.png    water3.png
+Human   H human1.png   human2.png    human3.png
+Tree    T tree1.png    tree2.png     tree3.png
+Shelter S shelter1.png shelter2.png shelter3.png
+LAYOUT:
+10 10
+- - - - - - - - - -
+- W - - - - - - - -
+- - - - - - - - T -
+- - - - - - - - - -
+- - - - - H - - - -
+- - - - - - - - - -
+- - - - - - - S - -
+- - F - - - - - - -
+- - - - - - - - - -
+- - - - - - - - - -
+RULES:
+Tree     : Water = 1                                   : Water = 2 Tree = 2
+Human    : Water = 2 Tree = 2                          : MOVE Human Water Water = 3 MOVE Human Tree Human = 2
+Shelter  : Water = 3 Tree = 2 Human = 2                : MOVE Human Shelter Shelter = 2 MOVE Human Tree Tree = 3
+$Food    : Water = 3 Tree = 3 Human = 2 Shelter = 2    : MOVE Human Food Food = 3 MOVE Human Shelter Shelter = 3 Human = 3

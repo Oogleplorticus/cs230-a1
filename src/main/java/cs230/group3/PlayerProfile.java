@@ -101,4 +101,15 @@ public class PlayerProfile {
         }
     }
 
+    /**
+     * Sets a players number of attempts on a certain level
+     * Used when loading saved profiles
+     *
+     * @param levelName The level the attempts belong to
+     * @param count The number of attempts to store
+     */
+    public void setAttempts(String levelName, int count){
+        attemptCount.put(levelName, count);
+    }
+
 }

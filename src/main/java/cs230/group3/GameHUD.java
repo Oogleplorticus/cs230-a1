@@ -30,8 +30,9 @@ import javafx.util.Duration;
  */
 public class GameHUD extends BorderPane {
 
-    private  Level level;
+    private Level level;
     private PlayerProfile player;
+    private Leaderboard leaderboard;
 
     /**
      * Creates the HUD content.
@@ -49,7 +50,7 @@ public class GameHUD extends BorderPane {
     private Button saveButton = null;
 
     /**
-     * The width and height of one placeholder map tile in pixels.
+     * The width and height of one map tile in pixels.
      */
     private static final int TILE_SIZE = 64;
 
@@ -59,13 +60,16 @@ public class GameHUD extends BorderPane {
      * @return The top bar.
      */
     private Node buildTopBar() {
-        Label levelLabel = new Label("Level 1");
+        Label levelLabel = new Label(level.getName());
         levelLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox bar = new HBox(20, levelLabel, spacer, new Label("Player: "), new Label("Attempts: 1"));
+        Label playerLabel = new Label("Player: " + player.getPlayerName());
+        Label attemptsLabel = new Label("Attempts: " + player.getAttempts(level.getName()));
+
+        HBox bar = new HBox(20, levelLabel, spacer, playerLabel, attemptsLabel);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 15, 10, 15));
         bar.setStyle("-fx-background-color: #e8e8e8;");
@@ -194,8 +198,8 @@ public class GameHUD extends BorderPane {
         if (level.isWon()) {
             player.unlockLevel("Level 2");
             MainMenuController.saveProfiles();
-            statusText.setText(statusText.getText()
-                + "You Win! Level 2 Unlocked!");
+            statusText.setText(statusText.getText() + "You win! Level 2 Unlocked!");
+            leaderboard.addScore(player.getPlayerName(), player.getAttempts(level.getName()));
         }
     }
 
@@ -205,7 +209,8 @@ public class GameHUD extends BorderPane {
      * @return The side panel.
      */
     private Node buildSidePanel() {
-        VBox panel = new VBox(15, new Leaderboard());
+        leaderboard = new Leaderboard(level.getName());
+        VBox panel = new VBox(15, leaderboard);
         panel.setPadding(new Insets(15));
         panel.setPrefWidth(260);
         panel.setStyle("-fx-background-color: #f4f4f4;");

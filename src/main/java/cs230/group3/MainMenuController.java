@@ -119,6 +119,7 @@ public class MainMenuController {
             LevelLoader loader = new LevelLoader();
             Level level = loader.loadLevel("level1.txt");
             currentPlayer.recordAttempt("Level 1");
+            saveProfiles();
 
             messageLabel.setText("Starting Level 1 for " + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
@@ -147,6 +148,7 @@ public class MainMenuController {
             LevelLoader loader = new LevelLoader();
             Level level = loader.loadLevel("level2.txt");
             currentPlayer.recordAttempt("Level 2");
+            saveProfiles();
 
             messageLabel.setText("Starting Level 2 for " + currentPlayer.getPlayerName());
             GameHUD hud = new GameHUD(level, currentPlayer);
@@ -176,7 +178,10 @@ public class MainMenuController {
 
             LevelLoader LL = new LevelLoader();
             Level level = LL.loadLevel(save[0]);
-            currentPlayer.recordAttempt(level.getName());
+            if (currentPlayer.getAttempts(level.getName()) == 0) {
+                currentPlayer.recordAttempt(level.getName());
+                saveProfiles();
+            }
 
             for (int i = 1; i < save.length; i++) {
                 level.activateEntityInstant(save[i]);
@@ -223,7 +228,8 @@ public class MainMenuController {
         try {
             java.io.PrintWriter out = new java.io.PrintWriter("profiles.txt");
             for (PlayerProfile p : allProfiles) {
-                out.println(p.getPlayerName() + "," + p.isLevelUnlocked("Level 2"));
+                out.println(p.getPlayerName() + "," + p.isLevelUnlocked("Level 2") + ","
+                    + p.getAttempts("Level 1") + "," + p.getAttempts("Level 2"));
             }
             out.close();
         } catch (Exception e) {
@@ -245,6 +251,10 @@ public class MainMenuController {
                 p.unlockLevel("Level 1");
                 if (data[1].equals("true")) {
                     p.unlockLevel("Level 2");
+                }
+                if (data.length >= 4) {
+                    p.setAttempts("Level 1", Integer.parseInt(data[2]));
+                    p.setAttempts("Level 2", Integer.parseInt(data[3]));
                 }
                 allProfiles.add(p);
                 playerList.getItems().add(p.getPlayerName());

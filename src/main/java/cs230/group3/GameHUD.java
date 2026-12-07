@@ -95,24 +95,26 @@ public class GameHUD extends BorderPane {
      * @return The map area.
      */
     private Node buildMapArea() {
-        int width = level.getMap().getWidth() * TILE_SIZE;
-        int height = level.getMap().getHeight() * TILE_SIZE;
-        canvas = new Canvas(width, height);
+        canvas = new Canvas();
         drawMap(level.getMap());
         return new StackPane(canvas);
     }
 
     public void drawMap(LevelMap map) {
+        level.getMap().recalculateVisible();
+
+        canvas.setWidth(level.getMap().getVisibleWidth() * TILE_SIZE);
+        canvas.setHeight(level.getMap().getVisibleHeight() * TILE_SIZE);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        for (int y = 0; y < map.getHeight(); y++) {
-            for (int x = 0; x < map.getWidth(); x++) {
+        for (int y = 0; y < map.getVisibleHeight(); y++) {
+            for (int x = 0; x < map.getVisibleWidth(); x++) {
                 // Draw grass tile
                 gc.setFill((x + y) % 2 == 0 ? Color.web("#8fd18f") : Color.web("#7cc47c"));
                 gc.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
 
                 // If an active entity is on this tile, draw a simple colored square on top
-                Entity e = map.getEntityAt(new Position(x, y));
+                Entity e = map.getVisibleEntityAt(new Position(x, y));
                 if (e != null && e.isActive()) {
                     gc.drawImage(e.getCurrentSprite(), x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
                 }

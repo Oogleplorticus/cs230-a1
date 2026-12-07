@@ -19,6 +19,10 @@ public class LevelMap {
     private final int width;
     private final int height;
     private Entity[][] grid;
+    private int visibleMinX;
+    private int visibleMinY;
+    private int visibleMaxX;
+    private int visibleMaxY;
 
     /**
      * Makes a new Map from a width and height
@@ -30,6 +34,11 @@ public class LevelMap {
         this.width = width;
         this.height = height;
         grid = new Entity[this.width][this.height];
+
+        visibleMinX = width - 1;
+        visibleMinY = height - 1;
+        visibleMaxX = 0;
+        visibleMaxY = 0;
     }
 
     /**
@@ -37,7 +46,6 @@ public class LevelMap {
      *
      * @return The map width
      */
-
     public int getWidth() {
         return width;
     }
@@ -51,8 +59,65 @@ public class LevelMap {
         return height;
     }
 
+    public int getVisibleWidth() {
+        if (visibleMinX <= visibleMaxX) {
+            return visibleMaxX - visibleMinX + 1;
+        } else {
+            return 1;
+        }
+    }
+
+    public int getVisibleHeight() {
+        if (visibleMinY <= visibleMaxY) {
+            return visibleMaxY - visibleMinY + 1;
+        } else {
+            return 1;
+        }
+    }
+
+    public Entity getVisibleEntityAt(Position pos) {
+        return grid[pos.getX() + visibleMinX][pos.getY() + visibleMinY];
+    }
+
     public Entity getEntityAt(Position pos) {
         return grid[pos.getX()][pos.getY()];
+    }
+
+    public void recalculateVisible() {
+        int xMin = width;
+        int yMin = height;
+        int xMax = 0;
+        int yMax = 0;
+
+        for (Position pos : findActiveEntities()) {
+            xMin = pos.getX() < xMin ? pos.getX() : xMin;
+            yMin = pos.getY() < yMin ? pos.getY() : yMin;
+            xMax = pos.getX() > xMax ? pos.getX() : xMax;
+            yMax = pos.getY() > yMax ? pos.getY() : yMax;
+        }
+
+        xMin = xMin > 0 ? xMin - 1 : 0;
+        yMin = yMin > 0 ? yMin - 1 : 0;
+        xMax = xMax + 1 < width ? xMax + 1 : width - 1;
+        yMax = yMax + 1 < height ? yMax + 1 : height - 1;
+
+        visibleMinX = Math.min(visibleMinX, xMin);
+        visibleMinY = Math.min(visibleMinY, yMin);
+        visibleMaxX = Math.max(visibleMaxX, xMax);
+        visibleMaxY = Math.max(visibleMaxY, yMax);
+    }
+
+    public Position[] findActiveEntities() {
+        ArrayList<Position> positions = new ArrayList<>();
+
+        for (int x = 0; x < grid.length; x++) {
+            for (int y = 0; y < grid[0].length; y++) {
+                if (grid[x][y] != null && grid[x][y].isActive()) {
+                    positions.add(new Position(x, y));
+                }
+            }
+        }
+        return positions.toArray(new Position[positions.size()]);
     }
 
     /**
@@ -168,7 +233,6 @@ public class LevelMap {
      * @param x The column to place the entity in
      * @param y The row to place the entity in
      */
-
     public void positionEntity(Entity entity, Position pos){
         grid[pos.getX()][pos.getY()] = entity;
     }
